@@ -1,0 +1,193 @@
+{
+ "schema": "pocasset-v3/course@1",
+ "course": "Falmouth Country Club \u2014 Osprey (Championship 18)",
+ "location": "East Falmouth, MA",
+ "tee_sets": [
+  "Blue",
+  "White",
+  "Red"
+ ],
+ "scorecard_source": "data/scorecard/osprey_scorecard.json",
+ "holes": [
+  {
+   "hole": 1,
+   "par": 4,
+   "card_yards": {
+    "Blue": 400,
+    "White": 380,
+    "Red": 364
+   },
+   "handicap": 4
+  },
+  {
+   "hole": 2,
+   "par": 3,
+   "card_yards": {
+    "Blue": 175,
+    "White": 155,
+    "Red": 135
+   },
+   "handicap": 18
+  },
+  {
+   "hole": 3,
+   "par": 4,
+   "card_yards": {
+    "Blue": 370,
+    "White": 365,
+    "Red": 360
+   },
+   "handicap": 14
+  },
+  {
+   "hole": 4,
+   "par": 4,
+   "card_yards": {
+    "Blue": 384,
+    "White": 351,
+    "Red": 328
+   },
+   "handicap": 8
+  },
+  {
+   "hole": 5,
+   "par": 4,
+   "card_yards": {
+    "Blue": 403,
+    "White": 353,
+    "Red": 320
+   },
+   "handicap": 10
+  },
+  {
+   "hole": 6,
+   "par": 3,
+   "card_yards": {
+    "Blue": 174,
+    "White": 151,
+    "Red": 110
+   },
+   "handicap": 16
+  },
+  {
+   "hole": 7,
+   "par": 4,
+   "card_yards": {
+    "Blue": 318,
+    "White": 282,
+    "Red": 228
+   },
+   "handicap": 12
+  },
+  {
+   "hole": 8,
+   "par": 5,
+   "card_yards": {
+    "Blue": 531,
+    "White": 488,
+    "Red": 461
+   },
+   "handicap": 6
+  },
+  {
+   "hole": 9,
+   "par": 4,
+   "card_yards": {
+    "Blue": 426,
+    "White": 393,
+    "Red": 343
+   },
+   "handicap": 2
+  },
+  {
+   "hole": 10,
+   "par": 5,
+   "card_yards": {
+    "Blue": 516,
+    "White": 483,
+    "Red": 436
+   },
+   "handicap": 7
+  },
+  {
+   "hole": 11,
+   "par": 4,
+   "card_yards": {
+    "Blue": 385,
+    "White": 362,
+    "Red": 312
+   },
+   "handicap": 11
+  },
+  {
+   "hole": 12,
+   "par": 3,
+   "card_yards": {
+    "Blue": 151,
+    "White": 135,
+    "Red": 125
+   },
+   "handicap": 17
+  },
+  {
+   "hole": 13,
+   "par": 4,
+   "card_yards": {
+    "Blue": 427,
+    "White": 401,
+    "Red": 314
+   },
+   "handicap": 3
+  },
+  {
+   "hole": 14,
+   "par": 5,
+   "card_yards": {
+    "Blue": 545,
+    "White": 535,
+    "Red": 450
+   },
+   "handicap": 1
+  },
+  {
+   "hole": 15,
+   "par": 5,
+   "card_yards": {
+    "Blue": 500,
+    "White": 495,
+    "Red": 435
+   },
+   "handicap": 5
+  },
+  {
+   "hole": 16,
+   "par": 4,
+   "card_yards": {
+    "Blue": 380,
+    "White": 370,
+    "Red": 325
+   },
+   "handicap": 9
+  },
+  {
+   "hole": 17,
+   "par": 3,
+   "card_yards": {
+    "Blue": 190,
+    "White": 165,
+    "Red": 145
+   },
+   "handicap": 15
+  },
+  {
+   "hole": 18,
+   "par": 4,
+   "card_yards": {
+    "Blue": 390,
+    "White": 370,
+    "Red": 360
+   },
+   "handicap": 13
+  }
+ ]
+}

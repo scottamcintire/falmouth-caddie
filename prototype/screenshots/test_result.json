@@ -1,0 +1,926 @@
+{
+ "checks": {
+  "tee choice lists White (default), Blue, Red with card totals": {
+   "pass": true,
+   "detail": [
+    "White (default)6,234 ydrating 71.2 / slope 128",
+    "Blue6,665 ydrating 72.2 / slope 133",
+    "Red5,551 ydrating 72.6 / slope 132"
+   ]
+  },
+  "round opens on Hole 9, par 4, White 393 yd": {
+   "pass": true,
+   "detail": {
+    "n": "9",
+    "par": "PAR 4",
+    "card": "White tee 393 yd"
+   }
+  },
+  "sim line 370: front/centre/back = Python 318/329/343": {
+   "pass": true,
+   "detail": {
+    "f": "318",
+    "c": "329",
+    "b": "343",
+    "min": true,
+    "rows": 2,
+    "ov": 943,
+    "zoom": 1,
+    "ey": 317.27195343542326,
+    "labels": 0
+   }
+  },
+  "sim line 370: simplified display ON (centre only)": {
+   "pass": true
+  },
+  "sim line 370: zoom uses nearest green edge (317.3 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 317.27195343542326
+   }
+  },
+  "sim line 370: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 0
+  },
+  "sim line 320: front/centre/back = Python 273/284/298": {
+   "pass": true,
+   "detail": {
+    "f": "273",
+    "c": "284",
+    "b": "298",
+    "min": true,
+    "rows": 2,
+    "ov": 941,
+    "zoom": 1,
+    "ey": 272.5407038743267,
+    "labels": 0
+   }
+  },
+  "sim line 320: simplified display ON (centre only)": {
+   "pass": true
+  },
+  "sim line 320: zoom uses nearest green edge (272.5 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 272.5407038743267
+   }
+  },
+  "sim line 320: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 0
+  },
+  "sim line 300: front/centre/back = Python 255/267/281": {
+   "pass": true,
+   "detail": {
+    "f": "255",
+    "c": "267",
+    "b": "281",
+    "min": true,
+    "rows": 2,
+    "ov": 1407,
+    "zoom": 1,
+    "ey": 255.196419255646,
+    "labels": 1
+   }
+  },
+  "sim line 300: simplified display ON (centre only)": {
+   "pass": true
+  },
+  "sim line 300: zoom uses nearest green edge (255.2 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 255.196419255646
+   }
+  },
+  "sim line 300: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "sim line 261: front/centre/back = Python 223/234/248": {
+   "pass": true,
+   "detail": {
+    "f": "223",
+    "c": "234",
+    "b": "248",
+    "min": false,
+    "rows": 2,
+    "ov": 1409,
+    "zoom": 1,
+    "ey": 222.65989268393267,
+    "labels": 1
+   }
+  },
+  "sim line 261: simplified display off": {
+   "pass": true
+  },
+  "sim line 261: zoom uses nearest green edge (222.7 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 222.65989268393267
+   }
+  },
+  "sim line 261: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "sim line 251: front/centre/back = Python 215/226/240": {
+   "pass": true,
+   "detail": {
+    "f": "215",
+    "c": "226",
+    "b": "240",
+    "min": false,
+    "rows": 2,
+    "ov": 1407,
+    "zoom": 1,
+    "ey": 214.66442736560094,
+    "labels": 1
+   }
+  },
+  "sim line 251: simplified display off": {
+   "pass": true
+  },
+  "sim line 251: zoom uses nearest green edge (214.7 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 214.66442736560094
+   }
+  },
+  "sim line 251: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "sim line 250: front/centre/back = Python 214/225/239": {
+   "pass": true,
+   "detail": {
+    "f": "214",
+    "c": "225",
+    "b": "239",
+    "min": false,
+    "rows": 2,
+    "ov": 1406,
+    "zoom": 1,
+    "ey": 213.87415746898296,
+    "labels": 1
+   }
+  },
+  "sim line 250: simplified display off": {
+   "pass": true
+  },
+  "sim line 250: zoom uses nearest green edge (213.9 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 213.87415746898296
+   }
+  },
+  "sim line 250: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "sim line 200: front/centre/back = Python 177/188/202": {
+   "pass": true,
+   "detail": {
+    "f": "177",
+    "c": "188",
+    "b": "202",
+    "min": false,
+    "rows": 2,
+    "ov": 2406,
+    "zoom": 1,
+    "ey": 176.87544976538214,
+    "labels": 1
+   }
+  },
+  "sim line 200: simplified display off": {
+   "pass": true
+  },
+  "sim line 200: zoom uses nearest green edge (176.9 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 176.87544976538214
+   }
+  },
+  "sim line 200: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "sim line 150: front/centre/back = Python 137/149/162": {
+   "pass": true,
+   "detail": {
+    "f": "137",
+    "c": "149",
+    "b": "162",
+    "min": false,
+    "rows": 2,
+    "ov": 2418,
+    "zoom": 1.0461950916774472,
+    "ey": 137.23956580928993,
+    "labels": 1
+   }
+  },
+  "sim line 150: simplified display off": {
+   "pass": true
+  },
+  "sim line 150: zoom uses nearest green edge (137.2 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 137.23956580928993
+   }
+  },
+  "sim line 150: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "sim line 100: front/centre/back = Python 87/99/112": {
+   "pass": true,
+   "detail": {
+    "f": "87",
+    "c": "99",
+    "b": "112",
+    "min": false,
+    "rows": 2,
+    "ov": 2291,
+    "zoom": 1.5572732802308273,
+    "ey": 87.24017350070706,
+    "labels": 1
+   }
+  },
+  "sim line 100: simplified display off": {
+   "pass": true
+  },
+  "sim line 100: zoom uses nearest green edge (87.2 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 87.24017350070706
+   }
+  },
+  "sim line 100: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "sim line 60: front/centre/back = Python 47/59/72": {
+   "pass": true,
+   "detail": {
+    "f": "47",
+    "c": "59",
+    "b": "72",
+    "min": false,
+    "rows": 2,
+    "ov": 3218,
+    "zoom": 1.96813674677268,
+    "ey": 47.24158582902588,
+    "labels": 1
+   }
+  },
+  "sim line 60: simplified display off": {
+   "pass": true
+  },
+  "sim line 60: zoom uses nearest green edge (47.2 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 47.24158582902588
+   }
+  },
+  "sim line 60: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "sim line 40: front/centre/back = Python 27/39/52": {
+   "pass": true,
+   "detail": {
+    "f": "27",
+    "c": "39",
+    "b": "52",
+    "min": false,
+    "rows": 2,
+    "ov": 3211,
+    "zoom": 2.3258693207540437,
+    "ey": 27.243847217347014,
+    "labels": 1
+   }
+  },
+  "sim line 40: simplified display off": {
+   "pass": true
+  },
+  "sim line 40: zoom uses nearest green edge (27.2 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 27.243847217347014
+   }
+  },
+  "sim line 40: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "sim line 20: front/centre/back = Python 7/19/32": {
+   "pass": true,
+   "detail": {
+    "f": "7",
+    "c": "19",
+    "b": "32",
+    "min": false,
+    "rows": 2,
+    "ov": 2495,
+    "zoom": 2.8,
+    "ey": 7.258580495733897,
+    "labels": 0
+   }
+  },
+  "sim line 20: simplified display off": {
+   "pass": true
+  },
+  "sim line 20: zoom uses nearest green edge (7.3 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 7.258580495733897
+   }
+  },
+  "sim line 20: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 0
+  },
+  "sim 20 m left of 150: front/centre/back = Python 140/150/162": {
+   "pass": true,
+   "detail": {
+    "f": "140",
+    "c": "150",
+    "b": "162",
+    "min": false,
+    "rows": 2,
+    "ov": 2390,
+    "zoom": 1.0345957074208667,
+    "ey": 139.0564394078938,
+    "labels": 1
+   }
+  },
+  "sim 20 m left of 150: simplified display off": {
+   "pass": true
+  },
+  "sim 20 m left of 150: zoom uses nearest green edge (139.1 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 139.0564394078938
+   }
+  },
+  "sim 20 m left of 150: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "sim off course 1 km: yardages still shown (simulation)": {
+   "pass": true,
+   "detail": {
+    "f": "1081",
+    "c": "1091",
+    "b": "1103",
+    "min": true,
+    "rows": 2,
+    "ov": 818,
+    "zoom": 1,
+    "ey": 1080.3653129732395,
+    "labels": 0
+   }
+  },
+  "live line 370: front/centre/back = Python 318/329/343": {
+   "pass": true,
+   "detail": {
+    "f": "318",
+    "c": "329",
+    "b": "343",
+    "min": true,
+    "rows": 2,
+    "ov": 943,
+    "zoom": 1,
+    "ey": 317.27195343542326,
+    "labels": 0
+   }
+  },
+  "live line 370: simplified display ON (centre only)": {
+   "pass": true
+  },
+  "live line 370: zoom uses nearest green edge (317.3 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 317.27195343542326
+   }
+  },
+  "live line 370: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 0
+  },
+  "live line 320: front/centre/back = Python 273/284/298": {
+   "pass": true,
+   "detail": {
+    "f": "273",
+    "c": "284",
+    "b": "298",
+    "min": true,
+    "rows": 2,
+    "ov": 941,
+    "zoom": 1,
+    "ey": 272.5407038743267,
+    "labels": 0
+   }
+  },
+  "live line 320: simplified display ON (centre only)": {
+   "pass": true
+  },
+  "live line 320: zoom uses nearest green edge (272.5 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 272.5407038743267
+   }
+  },
+  "live line 320: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 0
+  },
+  "live line 300: front/centre/back = Python 255/267/281": {
+   "pass": true,
+   "detail": {
+    "f": "255",
+    "c": "267",
+    "b": "281",
+    "min": true,
+    "rows": 2,
+    "ov": 1407,
+    "zoom": 1,
+    "ey": 255.196419255646,
+    "labels": 1
+   }
+  },
+  "live line 300: simplified display ON (centre only)": {
+   "pass": true
+  },
+  "live line 300: zoom uses nearest green edge (255.2 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 255.196419255646
+   }
+  },
+  "live line 300: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "live line 261: front/centre/back = Python 223/234/248": {
+   "pass": true,
+   "detail": {
+    "f": "223",
+    "c": "234",
+    "b": "248",
+    "min": false,
+    "rows": 2,
+    "ov": 1409,
+    "zoom": 1,
+    "ey": 222.65989268393267,
+    "labels": 1
+   }
+  },
+  "live line 261: simplified display off": {
+   "pass": true
+  },
+  "live line 261: zoom uses nearest green edge (222.7 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 222.65989268393267
+   }
+  },
+  "live line 261: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "live line 251: front/centre/back = Python 215/226/240": {
+   "pass": true,
+   "detail": {
+    "f": "215",
+    "c": "226",
+    "b": "240",
+    "min": false,
+    "rows": 2,
+    "ov": 1407,
+    "zoom": 1,
+    "ey": 214.66442736560094,
+    "labels": 1
+   }
+  },
+  "live line 251: simplified display off": {
+   "pass": true
+  },
+  "live line 251: zoom uses nearest green edge (214.7 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 214.66442736560094
+   }
+  },
+  "live line 251: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "live line 250: front/centre/back = Python 214/225/239": {
+   "pass": true,
+   "detail": {
+    "f": "214",
+    "c": "225",
+    "b": "239",
+    "min": false,
+    "rows": 2,
+    "ov": 1406,
+    "zoom": 1,
+    "ey": 213.87415746898296,
+    "labels": 1
+   }
+  },
+  "live line 250: simplified display off": {
+   "pass": true
+  },
+  "live line 250: zoom uses nearest green edge (213.9 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 213.87415746898296
+   }
+  },
+  "live line 250: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "live line 200: front/centre/back = Python 177/188/202": {
+   "pass": true,
+   "detail": {
+    "f": "177",
+    "c": "188",
+    "b": "202",
+    "min": false,
+    "rows": 2,
+    "ov": 2406,
+    "zoom": 1,
+    "ey": 176.87544976538214,
+    "labels": 1
+   }
+  },
+  "live line 200: simplified display off": {
+   "pass": true
+  },
+  "live line 200: zoom uses nearest green edge (176.9 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 176.87544976538214
+   }
+  },
+  "live line 200: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "live line 150: front/centre/back = Python 137/149/162": {
+   "pass": true,
+   "detail": {
+    "f": "137",
+    "c": "149",
+    "b": "162",
+    "min": false,
+    "rows": 2,
+    "ov": 2418,
+    "zoom": 1,
+    "ey": 137.23956580928993,
+    "labels": 1
+   }
+  },
+  "live line 150: simplified display off": {
+   "pass": true
+  },
+  "live line 150: zoom uses nearest green edge (137.2 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 137.23956580928993
+   }
+  },
+  "live line 150: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "live line 100: front/centre/back = Python 87/99/112": {
+   "pass": true,
+   "detail": {
+    "f": "87",
+    "c": "99",
+    "b": "112",
+    "min": false,
+    "rows": 2,
+    "ov": 2291,
+    "zoom": 1,
+    "ey": 87.24017350070706,
+    "labels": 1
+   }
+  },
+  "live line 100: simplified display off": {
+   "pass": true
+  },
+  "live line 100: zoom uses nearest green edge (87.2 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 87.24017350070706
+   }
+  },
+  "live line 100: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "live line 60: front/centre/back = Python 47/59/72": {
+   "pass": true,
+   "detail": {
+    "f": "47",
+    "c": "59",
+    "b": "72",
+    "min": false,
+    "rows": 2,
+    "ov": 3231,
+    "zoom": 1.38591124251867,
+    "ey": 47.24158582902588,
+    "labels": 1
+   }
+  },
+  "live line 60: simplified display off": {
+   "pass": true
+  },
+  "live line 60: zoom uses nearest green edge (47.2 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 47.24158582902588
+   }
+  },
+  "live line 60: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "live line 40: front/centre/back = Python 27/39/52": {
+   "pass": true,
+   "detail": {
+    "f": "27",
+    "c": "39",
+    "b": "52",
+    "min": false,
+    "rows": 2,
+    "ov": 3231,
+    "zoom": 1.5972916383594589,
+    "ey": 27.243847217347014,
+    "labels": 1
+   }
+  },
+  "live line 40: simplified display off": {
+   "pass": true
+  },
+  "live line 40: zoom uses nearest green edge (27.2 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 27.243847217347014
+   }
+  },
+  "live line 40: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "live line 20: front/centre/back = Python 7/19/32": {
+   "pass": true,
+   "detail": {
+    "f": "7",
+    "c": "19",
+    "b": "32",
+    "min": false,
+    "rows": 2,
+    "ov": 2617,
+    "zoom": 1.9342011903582228,
+    "ey": 7.258580495733897,
+    "labels": 0
+   }
+  },
+  "live line 20: simplified display off": {
+   "pass": true
+  },
+  "live line 20: zoom uses nearest green edge (7.3 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 7.258580495733897
+   }
+  },
+  "live line 20: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 0
+  },
+  "live 20 m left of 150: front/centre/back = Python 140/150/162": {
+   "pass": true,
+   "detail": {
+    "f": "140",
+    "c": "150",
+    "b": "162",
+    "min": false,
+    "rows": 2,
+    "ov": 2390,
+    "zoom": 1.57979764619204,
+    "ey": 139.0564394078938,
+    "labels": 1
+   }
+  },
+  "live 20 m left of 150: simplified display off": {
+   "pass": true
+  },
+  "live 20 m left of 150: zoom uses nearest green edge (139.1 yd)": {
+   "pass": true,
+   "detail": {
+    "page": 139.0564394078938
+   }
+  },
+  "live 20 m left of 150: at most 3 hazard labels": {
+   "pass": true,
+   "detail": 1
+  },
+  "live off course 1 km: no yardages shown": {
+   "pass": true,
+   "detail": {
+    "f": "—",
+    "c": "—",
+    "b": "—",
+    "min": false,
+    "rows": 0,
+    "ov": 0,
+    "zoom": null,
+    "ey": 1080.3653129732395,
+    "labels": 0
+   }
+  },
+  "hazard table identical in simulated and live mode at 7 positions": {
+   "pass": true,
+   "detail": [
+    {
+     "y": 300,
+     "same": true,
+     "table": "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 249 263",
+     "reach": [
+      249
+     ],
+     "lab": "267|center|249 · 263|bunker front · carry"
+    },
+    {
+     "y": 250,
+     "same": true,
+     "table": "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 205 220",
+     "reach": [
+      205
+     ],
+     "lab": "225|center|205 · 220|bunker front · carry"
+    },
+    {
+     "y": 200,
+     "same": true,
+     "table": "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 164 182",
+     "reach": [
+      164
+     ],
+     "lab": "▼ You · 188 yd|188|center|177|front|202|back|164 · 182|bunker front · carry"
+    },
+    {
+     "y": 150,
+     "same": true,
+     "table": "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 123 142",
+     "reach": [
+      123
+     ],
+     "lab": "▼ You · 149 yd|149|center|137|front|162|back|123 · 142|bunker front · carry"
+    },
+    {
+     "y": 100,
+     "same": true,
+     "table": "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 73 92",
+     "reach": [
+      73
+     ],
+     "lab": "99|center|87|front|112|back|73 · 92|bunker front · carry"
+    },
+    {
+     "y": 50,
+     "same": true,
+     "table": "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 25 41",
+     "reach": [
+      25
+     ],
+     "lab": "49|center|37|front|62|back|25 · 41|bunker front · carry"
+    }
+   ]
+  },
+  "Hole 9 bunker listed when ahead and within 40 yd of the line": {
+   "pass": true,
+   "detail": [
+    "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 249 263",
+    "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 205 220",
+    "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 164 182",
+    "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 123 142",
+    "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 73 92",
+    "Hazards ahead (±40 yd of your line), from your position front carry Bunker · front-left of greenUNVERIFIED 25 41"
+   ]
+  },
+  "Move Me: tapping the picture moves the golfer there (simulated, labelled)": {
+   "pass": true,
+   "detail": {
+    "mode": "sim",
+    "me": [
+     -70.5460729240988,
+     41.58985542502607
+    ],
+    "label": "SIMULATED at the spot you tapped",
+    "c": "276",
+    "haz": "Hazards ahead (±40 yd of your line), from your position\tfront\tcarry\nBunker · front-left of greenUNVERIFIED\t263\t274"
+   }
+  },
+  "simulation presets include mapped tees and 250/200/150/100/60 yd": {
+   "pass": true,
+   "detail": [
+    "Mapped tee · 376 yd (sim)",
+    "Mapped tee · 374 yd (sim)",
+    "Mapped tee · 318 yd (sim)",
+    "250 yd out",
+    "200 yd out",
+    "150 yd out",
+    "100 yd out",
+    "60 yd out"
+   ]
+  },
+  "automatic approach view inside 200 yd": {
+   "pass": true,
+   "detail": "approach"
+  },
+  "green tab shows the Hole 9 heat map": {
+   "pass": true,
+   "detail": {
+    "w": 770,
+    "src": "img/hole09_heatmap.png"
+   }
+  },
+  "green tab 3D contour view": {
+   "pass": true,
+   "detail": {
+    "w": 700,
+    "src": "img/hole09_contours3d.png"
+   }
+  },
+  "no daily-pin / EZLocator / pin-sheet controls": {
+   "pass": true
+  },
+  "scoring: first tap = par (4), +1 = 5; putts first tap = 2; to par +1": {
+   "pass": true,
+   "detail": {
+    "s": "5",
+    "p": "2",
+    "t": "5",
+    "par": "+1",
+    "out": [
+     "OUT 35 2918 5 2",
+     "IN 37 3316 — —",
+     "TOT 72 6234 5 2"
+    ]
+   }
+  },
+  "scorecard OUT/IN/TOT yardages (White 2,918 / 3,316 / 6,234)": {
+   "pass": true,
+   "detail": [
+    "OUT 35 2918 5 2",
+    "IN 37 3316 — —",
+    "TOT 72 6234 5 2"
+   ]
+  },
+  "tee change to Blue: 426 yd shown, score kept": {
+   "pass": true,
+   "detail": {
+    "card": "Blue tee 426 yd",
+    "s": 5,
+    "tee": "Blue"
+   }
+  },
+  "round, tee and hole persist across reload": {
+   "pass": true,
+   "detail": {
+    "tee": "Blue",
+    "s": 5,
+    "hole": 9
+   }
+  },
+  "storage: only falmouth_v1: keys": {
+   "pass": true,
+   "detail": [
+    "falmouth_v1:round",
+    "falmouth_v1:gps",
+    "falmouth_v1:prefs"
+   ]
+  },
+  "all images load": {
+   "pass": true,
+   "detail": {
+    "img/hole09_tee.jpg": 200,
+    "img/hole09_approach.jpg": 200,
+    "img/hole09_heatmap.png": 200,
+    "img/hole09_contours3d.png": 200
+   }
+  },
+  "no console errors": {
+   "pass": true,
+   "detail": []
+  }
+ }
+}

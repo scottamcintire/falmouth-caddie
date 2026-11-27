@@ -1,0 +1,70 @@
+{
+ "schema": "pocasset-v3/hole@1",
+ "hole": 9,
+ "par": 4,
+ "card_yards": {
+  "Blue": 426,
+  "White": 393,
+  "Red": 343
+ },
+ "frame": {
+  "type": "green-pin-frame",
+  "origin_lonlat": [
+   -70.54810555,
+   41.58816775
+  ],
+  "playing_bearing_deg": 255.116384,
+  "earth_radius_m": 6371008.8,
+  "definition": "origin = mean of green ring incl. closing vertex; v = last centerline segment toward green; u = golfer's right"
+ },
+ "centerline_length_yd": 375.0,
+ "tees": [
+  {
+   "feature_id": "H09-TE-01",
+   "measured_yards": 376,
+   "tee_sets": []
+  },
+  {
+   "feature_id": "H09-TE-02",
+   "measured_yards": 374,
+   "tee_sets": []
+  },
+  {
+   "feature_id": "H09-TE-03",
+   "measured_yards": 318,
+   "tee_sets": []
+  }
+ ],
+ "tee_sets_not_mapped": [
+  "Blue",
+  "White",
+  "Red"
+ ],
+ "tee_positions": [],
+ "counts": {
+  "bunker": 1,
+  "centerline": 1,
+  "fairway": 1,
+  "green": 1,
+  "tee": 3
+ },
+ "missing": {
+  "not_in_source": [
+   "water",
+   "path"
+  ],
+  "not_yet_sourced": []
+ },
+ "layers": {
+  "terrain": "lidar (flown 20 Mar - 24 Apr 2021 (leaf-off))",
+  "trees": "illustrative woods from imagery canopy (not surveyed trees)"
+ },
+ "unverified_features": 7,
+ "green_asset": null,
+ "production_green_center": null,
+ "generated": {
+  "by": "tools/pcv3.py standardize",
+  "on": "2026-11-26",
+  "source_sha256": "76ae6ecf8f68845609cc73b13382a301f74e1acef5922b52df952d10fcf95b7e"
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "schema": "pocasset-v3/flyover-projection@2",
+ "renderer": "0.2",
+ "hole": 9,
+ "view": "approach",
+ "image": "hole09_approach.jpg",
+ "width": 1170,
+ "height": 1400,
+ "frame": {
+  "type": "green-pin-frame",
+  "origin_lonlat": [
+   -70.54810555,
+   41.58816775
+  ],
+  "playing_bearing_deg": 255.116384,
+  "earth_radius_m": 6371008.8,
+  "definition": "origin = mean of green ring incl. closing vertex; v = last centerline segment toward green; u = golfer's right"
+ },
+ "camera_matrix": [
+  [
+   1830.3984495712,
+   431.261882199,
+   -395.2697673263,
+   77755.9725595538
+  ],
+  [
+   0.0,
+   -720.7142764736,
+   -1822.3417395976,
+   19860.0255377267
+  ],
+  [
+   0.0,
+   0.7371997986,
+   -0.6756748159,
+   132.9161924095
+  ]
+ ],
+ "height_model": {
+  "terrain_file": "terrain.json",
+  "terrain_sha256": "1f9c4ad321cec0c9265e7c3747f729834bb2bc949cdcccad5a40e53d1f623efc",
+  "z_ref_m": 13.177,
+  "vertical_exaggeration": 1.5,
+  "formula": "z = (terrain(u,v) - z_ref) * vertical_exaggeration; terrain = bilinear in terrain.json (metres = z_dm/10)"
+ },
+ "how_to_use": "pixel = M \u00b7 [u, v, z, 1] (divide by the 3rd value). u,v = hole-frame metres (u right, v toward the green, origin green centre); z from height_model at (u,v). Ground points only (the ball is on the ground; tree crowns are not part of the height model).",
+ "camera": {
+  "position_uvz_m": [
+   0.0,
+   -125.0,
+   60.334
+  ],
+  "forward": [
+   0.0,
+   0.7372,
+   -0.675675
+  ],
+  "vfov_deg": 41.8567,
+  "hfov_deg": 35.448,
+  "pitch_deg": 42.5066,
+  "focal_px": 1830.3984,
+  "look_from_uv": [
+   0.0,
+   -100.0
+  ]
+ },
+ "inputs_sha256": {
+  "features.geojson": "8cb8127c46771282965e41bcd3e6262be46e9af7d7825f65a0ede97dc7c6ecda",
+  "camera.json": "eebb5cf64477916ed9aab334160d0e3519480308606f6a3bec8f9c37463673c0",
+  "flyover_style.json": "8cf8f8a76eede00b586d5a180ab3d926acbadf1fde5bc234f63818d53e4b460f",
+  "course_source": "76ae6ecf8f68845609cc73b13382a301f74e1acef5922b52df952d10fcf95b7e",
+  "elevation_source": "eb8f2b41d8c972b3466cbbe789a11ba5516b940f6cf8f36120383aff892eb009",
+  "canopy_source": "fe9cea11107e5a85aba1c7fb16060a8ea8822a06a07022ca737b5e120d3bf091"
+ },
+ "trees": "ILLUSTRATIVE woods where the locked 2023 NAIP canopy grid shows canopy; crown shapes, 8 m nominal height and colours are style, not surveyed trees",
+ "terrain": "2021 USGS 3DEP lidar bare earth (2 m), vertical exaggeration 1.50x; bunker depths and tee/green edge bevels are cosmetic",
+ "material_ids": {
+  "0": "other",
+  "1": "rough",
+  "2": "fairway",
+  "3": "green",
+  "4": "tee",
+  "5": "bunker",
+  "6": "water",
+  "7": "path",
+  "8": "tree",
+  "9": "offcourse",
+  "10": "sky"
+ }
+}

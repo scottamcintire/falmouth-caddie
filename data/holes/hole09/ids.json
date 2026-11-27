@@ -1,0 +1,33 @@
+{
+ "note": "Stable IDs. Never renumber or reuse; retired IDs stay listed.",
+ "ids": {
+  "osm:way/981299967": {
+   "id": "H09-BK-01",
+   "first_seen": "2026-11-26"
+  },
+  "osm:way/981299965": {
+   "id": "H09-FW-01",
+   "first_seen": "2026-11-26"
+  },
+  "osm:way/981299966": {
+   "id": "H09-GR-01",
+   "first_seen": "2026-11-26"
+  },
+  "osm:way/1006250781": {
+   "id": "H09-CL-01",
+   "first_seen": "2026-11-26"
+  },
+  "osm:way/981299962": {
+   "id": "H09-TE-01",
+   "first_seen": "2026-11-26"
+  },
+  "osm:way/981299963": {
+   "id": "H09-TE-02",
+   "first_seen": "2026-11-26"
+  },
+  "osm:way/981299964": {
+   "id": "H09-TE-03",
+   "first_seen": "2026-11-26"
+  }
+ }
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0a1a30"><title>Falmouth AI Caddie · Test</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#0a1a30;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;padding:calc(18px + env(safe-area-inset-top)) 16px 28px}
+h1{font-size:22px;margin:0}h1 i{font-style:normal;color:#5aa2ff}.sub{font-size:11px;letter-spacing:1.6px;color:#9fb3cf;text-transform:uppercase;margin:4px 0 18px}
+a.play{display:block;text-align:center;background:#1d6fe0;color:#fff;text-decoration:none;font-weight:800;font-size:18px;border-radius:14px;padding:16px;margin:0 0 18px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;border-top:1px solid rgba(255,255,255,.14);text-align:left}th{font-size:11px;color:#9fb3cf;letter-spacing:.8px}
+.s{font-weight:700}.wait{color:#ffd38a}.na{color:#6f86a6}p{font-size:12.5px;line-height:1.5;color:#94a9c8}
+</style></head><body>
+<h1>Falmouth <i>AI</i> Caddie</h1><div class="sub">Falmouth Country Club · Osprey (Championship 18) · test site</div>
+<a class="play" href="play/">Play Hole 9 ›</a>
+<table id="t"><tr><th>HOLE</th><th>PAR</th><th>STATUS</th></tr></table>
+<p>Test build from the Pocasset AI Caddie V3 code (v5.3.1). Hole 9 only; the other 17 holes are built after your approval. Course outlines © OpenStreetMap contributors (ODbL) · elevation USGS 3DEP (2021) · tree canopy derived from USDA NAIP (2023), illustrative. Distances are estimates; outlines are not yet verified on the course.</p>
+<script>
+var par=[4,3,4,4,4,3,4,5,4,5,4,3,4,5,5,4,3,4],built={9:'Published — awaiting your review'},t=document.getElementById('t');
+par.forEach(function(p,i){var n=i+1,s=built[n];t.insertAdjacentHTML('beforeend','<tr><td class="s">'+n+'</td><td>'+p+'</td><td class="'+(s?'wait':'na')+'">'+(s||'Not built yet')+'</td></tr>')});
+</script></body></html>

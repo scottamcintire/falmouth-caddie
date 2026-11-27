@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1a30">
+<meta name="robots" content="noindex">
+<title>Falmouth AI Caddie · Test</title>
+<style>
+:root{--navy:#0a1a30;--navy2:#0f2747;--blue:#1d6fe0;--red:#ff5a4a;--card:#132a4a;--line:rgba(255,255,255,.14);--amber:#ffd38a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--navy);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);padding-top:env(safe-area-inset-top)}
+.brand{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 6px}
+.brand b{font-size:17px;letter-spacing:.2px}.brand b i{font-style:normal;color:#5aa2ff}
+.brand small{display:block;font-size:9.5px;letter-spacing:1.6px;color:#9fb3cf;text-transform:uppercase;margin-top:1px}
+.pillbtn{font-size:11px;border:1px solid #3d6bb0;color:#cfe0ff;border-radius:999px;padding:5px 10px;white-space:nowrap;background:none;text-decoration:none}
+.src{font-size:11px;font-weight:800;border-radius:999px;padding:5px 10px;white-space:nowrap;background:#2b3f5e;color:#cfe0ff}
+.src.live{background:#0f7a3c;color:#fff}.src.sim{background:#5a3b10;color:var(--amber)}
+.yard{display:grid;grid-template-columns:78px 1fr 1fr 1fr;align-items:stretch;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hole{background:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.hole small{font-size:11px;font-weight:800;letter-spacing:1px;margin-top:3px}
+.yc{text-align:center;padding:6px 0 7px;border-left:1px solid var(--line)}
+.yc strong{display:block;font-size:31px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.yc span{font-size:11px;font-weight:700;letter-spacing:1.2px}
+.yc.f span{color:var(--red)}.yc.b span{color:#5aa2ff}
+.yard.min{grid-template-columns:78px 1fr}.yard.min .yc.f,.yard.min .yc.b{display:none}
+.simbtn{width:100%;margin-top:14px;letter-spacing:1.4px;font-weight:800}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;font-size:12px;font-weight:700;background:var(--navy2)}
+.meta button{background:none;border:0;padding:0;font-weight:800;font-size:12px;text-align:left}
+.meta .card b{color:var(--amber)}.meta .flag{color:#ffb1a6;white-space:nowrap}
+.meta .kind{font-size:9.5px;letter-spacing:1.2px;color:#9fb3cf;font-weight:800}.meta .kind .prov{color:var(--amber)}.meta .card,.meta .flag{font-size:14px;line-height:1.5}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:8px 10px;background:var(--navy)}
+.nav button{background:#18345d;border:1px solid #2c5591;border-radius:10px;padding:9px 6px;font-weight:800;font-size:14px}
+.nav button:disabled{opacity:.35}
+.nav .auto{font-size:12px;padding:9px 10px}.nav .auto.on{background:#0f4f2a;border-color:#1f8a4c}
+main{min-height:calc(100svh - 260px)}
+.stage{position:relative;overflow:hidden;margin:0 auto;line-height:0;user-select:none;-webkit-user-select:none;width:min(100vw,640px);aspect-ratio:var(--ar,1170/1800)}
+.stage img{width:100%;height:100%;display:block;transform-origin:0 0;-webkit-touch-callout:none;pointer-events:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.lbl text{font-weight:800;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:5px;fill:#fff;font-family:inherit}
+.lbl .sub{font-weight:600}
+.pill{fill:rgba(8,20,38,.55)}
+.vseg{display:flex;justify-content:center;gap:0;padding:8px 0;background:var(--navy)}
+.seg{display:inline-flex;border:1px solid #2c5591;border-radius:10px;overflow:hidden}
+.seg button{background:#18345d;border:0;padding:9px 14px;font-size:13px;font-weight:700}
+.seg button.on{background:var(--blue)}
+.nofly{margin:14px 12px;padding:16px;border:1px dashed #3d6bb0;border-radius:14px;color:#cfe0ff;font-size:14px;line-height:1.5}
+.greenwrap{padding:14px 10px;background:#13241a}
+.gedge{text-align:center;font-size:11px;font-weight:800;letter-spacing:1.2px;color:#9fc7a9;margin:4px 0}
+.pinmsg{font-size:13px;line-height:1.45;color:#d9eadc;max-width:560px;margin:10px auto 0;text-align:center}
+.pinmsg.warn{color:var(--amber)}
+.tabs{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--navy);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{background:none;border:0;padding:14px 0 13px;font-weight:800;font-size:15px;letter-spacing:.6px;color:#9fb3cf;position:relative}
+.tabs button.on{color:#fff}.tabs button.on:after{content:"";position:absolute;left:28%;right:28%;bottom:6px;height:3px;border-radius:2px;background:var(--blue)}
+.panel{background:#0d2140;padding:12px 12px 18px;border-top:1px solid var(--line)}
+.panel h3{margin:0 0 8px;font-size:12px;letter-spacing:1.4px;color:#9fb3cf;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#18345d;border:1px solid #2c5591;border-radius:999px;padding:9px 13px;font-size:14px;font-weight:700}
+.chips button.on{background:var(--blue);border-color:var(--blue)}
+.big{width:100%;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:16px;background:var(--blue)}
+.big.stop{background:#7a2a20}
+.btn2{border:1px solid #2c5591;background:#18345d;border-radius:10px;padding:10px 12px;font-weight:700;font-size:13px}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.status{margin-top:10px;font-size:13px;line-height:1.45;color:#d8e4f6;background:#132a4a;border-radius:10px;padding:9px 11px}
+.status.error{background:#4a1a14;color:#ffd0c8}.status.warn{color:var(--amber)}.status.live{color:#a9f0c0}
+.list{margin-top:12px;font-size:13px;line-height:1.5;color:#d8e4f6}
+.list table{width:100%;border-collapse:collapse}.list td{padding:5px 4px;border-top:1px solid var(--line)}.list td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.fine{font-size:11.5px;color:#94a9c8;line-height:1.5;margin-top:12px}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.8px;padding:2px 6px;border-radius:5px;background:#5a3b10;color:var(--amber);margin-left:4px;vertical-align:1px}
+.pinin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pinin label,.fld{font-size:12px;color:#9fb3cf;font-weight:700;display:block}
+.pinin input,.fld input,.fld select,.fld textarea{display:block;width:100%;margin-top:4px;background:#0a1a30;border:1px solid #2c5591;border-radius:10px;padding:10px;font-size:17px;color:#fff}
+.fld textarea{font-size:15px;min-height:64px}
+.counter{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+.cnt{background:#132a4a;border-radius:14px;padding:10px;text-align:center}
+.cnt span{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#9fb3cf}
+.cnt div{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.cnt button{width:52px;height:52px;border-radius:12px;border:0;background:#18345d;font-size:28px;font-weight:800}
+.cnt strong{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.tot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tot div{background:#132a4a;border-radius:12px;padding:8px 4px;text-align:center}
+.tot strong{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.tot span{font-size:10px;font-weight:800;letter-spacing:1px;color:#9fb3cf}
+.sc{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.sc th,.sc td{padding:6px 4px;text-align:center;border-top:1px solid var(--line)}
+.sc th{font-size:11px;color:#9fb3cf;letter-spacing:.8px}
+.sc tr.cur td{background:#18345d}.sc tr.sum td{font-weight:800;background:#0f2747}
+.sc td.prov{color:var(--amber)}
+.modal{position:fixed;inset:0;background:rgba(3,9,18,.82);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#0d2140;width:min(100%,560px);max-height:92svh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 4px;font-size:20px}
+.teebtn{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:8px;padding:13px 14px;border-radius:12px;border:2px solid #2c5591;background:#132a4a;font-weight:800;font-size:16px}
+.teebtn.on{border-color:#5aa2ff;background:#18345d}.teebtn small{font-weight:600;color:#9fb3cf;font-size:12px;text-align:right}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;border:1px solid rgba(255,255,255,.5)}
+#sheetBody input,#sheetBody select{width:100%;background:#0a1a30;border:1px solid #2c5591;border-radius:8px;padding:7px 4px;font-size:16px;color:#fff;text-align:center}
+.st.ok{color:#7be08f}.st.bad{color:#ff9a8a}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#132a4a;border:1px solid #3d6bb0;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:700;opacity:0;transition:opacity .25s;z-index:30;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><div><b>Falmouth <i>AI</i> Caddie</b><small>Osprey · test site</small></div>
+    <span style="display:flex;gap:8px;align-items:center"><a class="pillbtn" href="../">Holes</a><span class="src" id="srcTag">GPS OFF</span></span></div>
+  <div class="yard" id="yard">
+    <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
+    <div class="yc f"><strong id="yF">—</strong><span>FRONT</span></div>
+    <div class="yc"><strong id="yC">—</strong><span>CENTER</span></div>
+    <div class="yc b"><strong id="yB">—</strong><span>BACK</span></div>
+  </div>
+  <div class="meta">
+    <button id="cardBtn" class="card" aria-label="Change tee"><span class="kind">SCORECARD <span id="provTag"></span></span><br><span id="cardTxt"></span> ▾</button>
+    <span style="text-align:right"><span class="kind" id="liveKind">LIVE GPS</span><br><span class="flag" id="flagTxt"></span></span>
+  </div>
+</div>
+<div class="nav"><button id="prev">‹ Prev</button><button id="autoBtn" class="auto">Auto hole</button><button id="next">Next ›</button></div>
+<main>
+  <section id="pFly">
+    <div id="flyWrap">
+      <div class="vseg"><div class="seg"><button id="vTee" class="on">TEE VIEW</button><button id="vApp">APPROACH</button></div></div>
+      <div class="stage" id="stage"><img id="img" alt="Hole flyover"><svg id="ov" viewBox="0 0 1170 1800"></svg></div>
+    </div>
+    <div class="nofly" id="noFly" hidden></div>
+    <div class="panel">
+      <button class="big" id="gpsBtn">Start live GPS</button>
+      <div class="status" id="gpsStatus">GPS off. Live yardages appear when you start GPS on the course.</div>
+      <div class="list" id="haz"></div>
+      <button class="btn2 simbtn" id="simBtn" aria-expanded="false" aria-controls="simBox" hidden>SIMULATE ▸</button>
+      <div id="simBox"><h3 style="margin-top:16px">Try it without GPS (simulated)</h3>
+      <div class="chips" id="presets"></div>
+      <div class="fine" id="teeNote"></div></div>
+      <div class="row" id="tapRow"><span style="font-size:13px;color:#9fb3cf">Tap the picture to</span>
+        <div class="seg"><button id="mTarget" class="on">measure a spot</button><button id="mMe">move me</button></div></div>
+      <div class="row"><button class="btn2" id="wakeBtn">Keep screen on while GPS runs · ON</button></div>
+      <p class="fine" id="fine"></p>
+    </div>
+  </section>
+  <section id="pGreen" hidden>
+    <div class="greenwrap" id="greenCard"><div class="vseg" style="background:none;padding:0 0 8px"><div class="seg"><button id="gHeat" class="on">HEAT MAP</button><button id="g3d">3D CONTOURS</button></div></div>
+      <div id="greenHost" style="text-align:center"></div>
+      <p class="pinmsg" id="pinMsg"></p></div>
+    <div class="panel"><p class="fine" style="margin-top:0">Green reading from the heat map and 3D screenshots you supplied, shown as supplied (cropped; the source app’s pin marker removed). Front is at the bottom, looking along the straight tee-to-green line. Colours show relative high/low only — no elevation values, contour interval or slope percentages are known. Daily pin positions are not part of this version.</p></div>
+  </section>
+  <section id="pScore" hidden>
+    <div class="panel" style="border-top:0">
+      <h3>Hole <span id="sHole">1</span> · Par <span id="sPar"></span> · <span id="sYds"></span></h3>
+      <div class="counter">
+        <div class="cnt"><span>STROKES</span><div><button id="sMinus" aria-label="Fewer strokes">−</button><strong id="strokes">—</strong><button id="sPlus" aria-label="More strokes">+</button></div></div>
+        <div class="cnt"><span>PUTTS</span><div><button id="pMinus" aria-label="Fewer putts">−</button><strong id="putts">—</strong><button id="pPlus" aria-label="More putts">+</button></div></div>
+      </div>
+      <div class="row" style="display:grid;grid-template-columns:1fr;gap:10px">
+        <label class="fld">Tee shot<select id="fairway"><option value="">Not recorded</option><option value="hit">Fairway hit</option><option value="left">Missed left</option><option value="right">Missed right</option><option value="other">Other / recovery</option></select></label>
+        <label class="fld">Pin notes<input id="pinText" type="text" placeholder="e.g. back left, above the hole"></label>
+        <label class="fld">Hole notes<textarea id="notes" placeholder="Club, miss, anything to remember"></textarea></label>
+      </div>
+      <div class="tot"><div><strong id="tStrokes">—</strong><span>STROKES</span></div><div><strong id="tPar">E</strong><span>TO PAR</span></div><div><strong id="tPutts">0</strong><span>PUTTS</span></div><div><strong id="tFw">—</strong><span>FAIRWAYS</span></div></div>
+      <table class="sc" id="scTable"></table>
+      <p class="fine" id="scNote"></p>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="fld">Round date<input type="date" id="roundDate"></label>
+        <label class="fld">Tee<button class="btn2" id="teeBtn2" style="width:100%;margin-top:4px;padding:11px">—</button></label>
+      </div>
+      <div class="row"><button class="btn2" id="export" style="flex:1">Export CSV</button><button class="btn2" id="finish" style="flex:1">Finish round</button></div>
+      <h3 style="margin-top:20px">Round history</h3>
+      <div class="list" id="history"></div>
+      <p class="fine">Rounds are saved on this phone only, separately from the Pocasset apps.</p>
+    </div>
+  </section>
+</main>
+<nav class="tabs"><button id="tFly" class="on">FLYOVER</button><button id="tGreen">GREEN</button><button id="tScore">SCORE</button></nav>
+
+<div class="modal" id="teeModal"><div class="sheet">
+  <h2 id="teeTitle">Start a round</h2><p class="fine" style="margin-top:0" id="teeSub">Choose your tee. White is the default; you can change it during the round.</p>
+  <div id="teeList"></div>
+  <div class="row" id="dateRow"><label class="fld" style="flex:1">Round date<input type="date" id="startDate"></label></div>
+  <div class="row"><button class="big" id="teeGo">Start round</button></div>
+  <div class="row" id="teeCancelRow" hidden><button class="btn2" id="teeCancel" style="width:100%">Cancel</button></div>
+  <p class="fine" id="cardSrc"></p>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="geo.js"></script>
+<script src="flyover.js"></script>
+<script src="caddie.js"></script>
+<script src="course.js"></script>
+<script>
+(function(){
+'use strict';
+var C=window.COURSE, K=PCaddie, $=function(id){return document.getElementById(id)};
+var store=new K.Store(localStorage), course=new K.Course(C), auto=new K.AutoHole(course), card=new K.Card(C.scorecard);
+var PARS=card.par, YD=0.9144;
+var TEE_COLORS={Blue:'#2f6fd6',White:'#f2f2f2',Red:'#d8342c'};
+var TEE_ORDER=['White','Blue','Red'];
+var prefs=store.get('prefs')||{}; if(!card.yards(prefs.tee||''))prefs.tee='White'; if(typeof prefs.autoHole!=='boolean')prefs.autoHole=true;
+function savePrefs(){store.set('prefs',prefs)}
+var R=store.get('round');            // current V3 round (null until started)
+function saveRound(){if(R)store.set('round',R)}
+var S={tab:'fly',view:'tee',viewManual:false,me:null,meSrc:null,meLabel:'',target:null,tapMode:'target',acc:null,mode:'off',hd:null,offCourse:false};
+var RULE={corridor_m:40*YD,max:4};
+/* Minimalist display (Pocasset v5.3.x; Falmouth: every built hole). Header (v5.3.0): beyond MIN_FAR_YD from the green centre (the header's
+   V2.3.1 yardage) → centre only. Hazard labels (v5.3.1), independent of the green distance: a hazard is labelled when its
+   near edge is within MIN_HZ_REACH_YD of the golfer, ahead (existing hazard calculation: ahead of you, in the ±40 yd
+   corridor, nearest first), at most MIN_HZ_LABELS. Water you are standing inside has no near edge ahead, so it gets no
+   front · carry label. Display only: GPS, zoom, hazard geometry/distances and the hazard table are unchanged. */
+var MIN_HOLES=C.flyover_holes,MIN_FAR_YD=250,MIN_HZ_LABELS=3,MIN_HZ_REACH_YD=250;   // Falmouth: on every built hole
+function minFar(n,r){return MIN_HOLES.indexOf(n)>=0&&!!r&&r.onCourse&&r.center>MIN_FAR_YD}
+function inRing(q,ring){var c=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var a=ring[i],b=ring[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function labelHole(h){var o=Object.create(h);   // same hole for the overlay, with only the hazard list for labels filtered
+  o.hazards=function(p,rule){return h.hazards(p,{corridor_m:rule.corridor_m,max:Infinity}).filter(function(z){
+    if(z.reach/YD>MIN_HZ_REACH_YD)return false;
+    if(z.cls==='water'){var f=h.feats.filter(function(x){return x.id===z.id})[0];if(f&&inRing(p,f.uv))return false}
+    return true}).slice(0,rule.max)};
+  return o}
+S.simOpen=false;
+var hole=function(){return R?R.hole:1};
+
+// ---------- toast
+var toastT;function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},2600)}
+
+// ---------- per-hole flyover data (Holes with a built flyover; loaded on demand)
+window.PLAYHOLES=window.PLAYHOLES||{};
+var HD={};   // n -> {D, hole, views, tees}
+function loadHole(n,cb){
+  if(C.flyover_holes.indexOf(n)<0){cb(null);return}
+  if(HD[n]){cb(HD[n]);return}
+  var sc=document.createElement('script');sc.src='holes/hole'+String(n).padStart(2,'0')+'.js';
+  sc.onload=function(){var D=PLAYHOLES[n],h=new PGeo.Hole(D.hole,D.features),T=new PGeo.Terrain(D.terrain),v={tee:D.views.tee,approach:D.views.approach};
+    v.tee.V=new PGeo.View(v.tee,T);v.approach.V=new PGeo.View(v.approach,T);
+    var A={};D.features.features.forEach(function(f){A[f.properties.id]=f.properties.assignment||'source'});
+    var tees=D.hole.tees.map(function(t){var f=h.feats.filter(function(x){return x.id===t.feature_id})[0];var uv=PGeo.centroid(f.uv);return {id:t.feature_id,sets:t.tee_sets,yards:t.measured_yards,candidate:A[t.feature_id]!=='source',uv:uv,ll:h.frame.toLonLat(uv[0],uv[1])}});
+    (D.hole.tee_positions||[]).forEach(function(t){tees.push({id:t.id,sets:[t.tee_set],yards:t.measured_yards,candidate:false,owner:true,uv:h.frame.toUV(t.lonlat[0],t.lonlat[1]),ll:t.lonlat})});
+    HD[n]={D:D,hole:h,views:v,tees:tees};cb(HD[n])};
+  sc.onerror=function(){cb(null)};document.head.appendChild(sc);
+}
+/* Mapped tee for a scorecard tee on a hole: the tee box listing that tee set (closest to its card yardage if several).
+   Never invents one: returns null when the tee set is not mapped. */
+function mappedTee(hd,tee,n){
+  if(!hd)return null;var want=card.yards(tee)[n-1];
+  var c=hd.tees.filter(function(t){return t.sets.indexOf(tee)>=0});
+  c.sort(function(a,b){return (b.owner?1:0)-(a.owner?1:0)||Math.abs(a.yards-want)-Math.abs(b.yards-want)});return c[0]||null;   // owner-reported position first
+}
+
+// ---------- header
+function yardsCard(n){return card.yards(R?R.tee:prefs.tee)[n-1]}
+function renderHeader(){
+  var n=hole(),tee=R?R.tee:prefs.tee,src=card.source(tee);
+  $('hn').textContent=n;$('par').textContent='PAR '+PARS[n-1];
+  $('cardTxt').innerHTML='<span class="dot" style="background:'+TEE_COLORS[tee]+'"></span>'+tee+' tee <b>'+yardsCard(n)+' yd</b>';
+  $('provTag').innerHTML=src==='provisional'?'· <span class="prov">PROVISIONAL</span>':'· PUBLISHED';
+  $('prev').disabled=n===1;$('next').disabled=n===18;
+  $('autoBtn').textContent='Auto hole · '+(prefs.autoHole?'ON':'OFF');$('autoBtn').classList.toggle('on',prefs.autoHole);
+  var tag=$('srcTag');
+  if(S.mode==='live'){tag.className='src live';tag.textContent='LIVE'+(S.acc!=null?' ±'+K.yd(S.acc)+' yd':'')}
+  else if(S.mode==='sim'){tag.className='src sim';tag.textContent='SIMULATED'}
+  else{tag.className='src';tag.textContent='GPS OFF'}
+  $('liveKind').textContent=S.mode==='sim'?'SIMULATED':'LIVE GPS';
+  var on=gps.wanted();$('gpsBtn').textContent=on?'Stop GPS':'Start live GPS';$('gpsBtn').classList.toggle('stop',on);
+}
+// GPS readout (V2.3.1 engine) for the header
+function renderReadout(){
+  var n=hole(),ids=['yF','yC','yB'];
+  $('yard').classList.remove('min');
+  if(!S.me){ids.forEach(function(i){$(i).textContent='—'});$('flagTxt').textContent='';return null}
+  var r=course.readout(n,S.me,S.mode==='live'?'live':'sim',S.acc,null);if(!r){ids.forEach(function(i){$(i).textContent='—'});$('flagTxt').textContent='';S.offCourse=false;return null}
+  S.offCourse=!r.onCourse;
+  $('yard').classList.toggle('min',minFar(n,r));   // values below are still written; only front/back cells are hidden
+  if(!r.onCourse){ids.forEach(function(i){$(i).textContent='—'});$('flagTxt').textContent='';return r}
+  $('yF').textContent=r.front;$('yC').textContent=r.center;$('yB').textContent=r.back;
+  $('flagTxt').textContent='';
+  return r;
+}
+
+// ---------- FLYOVER tab
+function meUV(hd){return S.me?hd.hole.frame.toUV(S.me[0],S.me[1]):null}
+function renderFly(){
+  var n=hole(),hd=S.hd&&S.hd.n===n?S.hd.data:null;
+  var r=renderReadout();
+  var hasFly=C.flyover_holes.indexOf(n)>=0;
+  $('flyWrap').hidden=!hd;$('noFly').hidden=!!hd;$('tapRow').hidden=!hd;
+  if(!hd){
+    $('noFly').innerHTML=hasFly?'Loading Hole '+n+' flyover…':'<b>Hole '+n+':</b> not built yet. This test site has Hole 9 only; scoring works on every hole.';
+    $('haz').innerHTML='';
+  }
+  if(hd){
+    var me=meUV(hd)||hd.tees[0].uv;
+    if(!S.viewManual&&r&&r.onCourse)S.view=(PARS[n-1]===3||r.center>200)?'tee':'approach';
+    $('vTee').classList.toggle('on',S.view==='tee');$('vApp').classList.toggle('on',S.view==='approach');
+    var v=hd.views[S.view];$('img').src=v.image;
+    $('stage').style.setProperty('--ar',v.width+'/'+v.height);
+    var zb=zoomTarget(n,hd,v,me,r);
+    if(!S.me||S.offCourse){applyBox(v,null);$('ov').innerHTML='';$('haz').innerHTML=S.offCourse?'':'<table><tr><td>Start GPS or pick a simulated position to see hazard yardages.</td></tr></table>'}
+    else{
+      var mh=MIN_HOLES.indexOf(n)>=0,rule=mh?{corridor_m:RULE.corridor_m,max:MIN_HZ_LABELS}:RULE;
+      var o=PFly.overlay(v,mh?labelHole(hd.hole):hd.hole,me,{name:S.view,target:S.target,pinUV:null,rule:rule,box:zb&&zb.z>1?zb:null}),rows='';
+      (mh?hd.hole.hazards(me,RULE):o.hz).forEach(function(h){rows+='<tr><td>'+(h.cls==='water'?'Pond':'Bunker')+' · '+PFly.posText(h.position)+(h.status==='unverified'?'<span class="tag">UNVERIFIED</span>':'')+'</td><td class="n">'+PFly.yd(h.reach)+'</td><td class="n">'+PFly.yd(h.carry)+'</td></tr>'});
+      $('haz').innerHTML='<table><tr><td style="color:#9fb3cf">Hazards ahead (±40 yd of your line), from your position</td><td class="n" style="color:#9fb3cf">front</td><td class="n" style="color:#9fb3cf">carry</td></tr>'+(rows||'<tr><td colspan="3">None ahead</td></tr>')+'</table>';
+      $('ov').innerHTML=o.svg;applyBox(v,zb);
+    }
+  }
+  if(S.offCourse&&S.mode==='live')setStatus('You appear to be away from the mapped holes (more than 180 m from every built hole’s playing line). No on-course yardages are shown. Use a simulated position to preview.','warn');
+  renderPresets(hd);
+}
+/* ---------- GPS zoom (all flyover holes). The image and its overlay move together: the overlay is redrawn
+   in image pixels for the visible box (PFly.overlay box) and the SVG viewBox and the image transform show the same box,
+   so every mark stays on its ground point. Distance = the header's centre yardage (V2.3.1 engine, unchanged), smoothed;
+   the zoom only moves when the smoothed target changes by more than ZOOM_STEP (GPS jitter / standing still = no change). */
+var DEV=/[?&]dev=1\b/.test(location.search);
+var ZOOM_HOLES=C.flyover_holes, ZOOM_STEP=0.1;   // every hole with a flyover (approved on Hole 2, 17 Nov 2026)
+function zoomTarget(n,hd,v,me,r){
+  if(ZOOM_HOLES.indexOf(n)<0||!S.me||!r||!r.onCourse){S.zoom=null;return null}
+  var key=n+'|'+S.view+'|'+S.mode;   // a new hole, view or source (simulated/live) starts fresh
+  var ey=edgeYards(n,S.me);   // nearest green edge (not the centre)
+  if(!S.zoom||S.zoom.key!==key||S.mode==='sim')S.zoom={key:key,yd:ey,z:PFly.zoomFor(ey)};   // simulated jumps apply at once
+  else{S.zoom.yd+=0.35*(ey-S.zoom.yd);var zt=PFly.zoomFor(S.zoom.yd);if(Math.abs(zt-S.zoom.z)>ZOOM_STEP||(zt===1&&S.zoom.z!==1))S.zoom.z=zt}
+  var g=v.V.project(hd.hole.centerUV[0],hd.hole.centerUV[1]),m=v.V.project(me[0],me[1]);
+  if(!g)return null;
+  return PFly.zoomBox(v.width,v.height,S.zoom.z,g,m);
+}
+/* Yards from a point to the NEAREST EDGE of the green (0 on the green), using the same green outline and
+   flat-earth metres as the GPS engine (PCaddie.xy). Used only for the zoom; front/centre/back are untouched. */
+function edgeYards(n,pt){
+  var c=C.green_map[n].center,q=K.xy(pt,c),ring=C.green_map[n].ring.map(function(p){return K.xy(p,c)}),inside=false,best=Infinity;
+  for(var i=0,j=ring.length-1;i<ring.length;j=i++){var a=ring[i],b=ring[j];
+    if((a.y>q.y)!==(b.y>q.y)&&q.x<(b.x-a.x)*(q.y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+    var vx=b.x-a.x,vy=b.y-a.y,L=vx*vx+vy*vy,t=L?Math.max(0,Math.min(1,((q.x-a.x)*vx+(q.y-a.y)*vy)/L)):0;best=Math.min(best,Math.hypot(q.x-a.x-t*vx,q.y-a.y-t*vy))}
+  return inside?0:best*K.YARDS_PER_METER;
+}
+/* DEV: a point on the playing line (or beyond the green, past its centre) whose nearest-edge distance is `yards`. */
+function devPoint(n,yards,beyond){
+  var c=C.green_map[n].center,p30=course.alongFromGreen(n,30),lo=0,hi=400,pt=null;
+  for(var k=0;k<40;k++){var mid=(lo+hi)/2,q=beyond?[c[0]+(c[0]-p30[0])*mid/30,c[1]+(c[1]-p30[1])*mid/30]:course.alongFromGreen(n,mid);
+    if(!q){hi=mid;continue}pt=q;if(edgeYards(n,q)<yards)lo=mid;else hi=mid}
+  return pt&&Math.abs(edgeYards(n,pt)-yards)<=1?pt:null;   // hole too short (par 3 at 150) → no button
+}
+var zoomAnim=null;
+function setBox(v,b){var img=$('img');S.box=b;
+  if(!b||b.z<=1.0001){img.style.transform='';$('ov').setAttribute('viewBox','0 0 '+v.width+' '+v.height);S.box=null;return}
+  var z=v.width/b.w;img.style.transform='scale('+z+') translate('+(-b.x/v.width*100)+'%,'+(-b.y/v.height*100)+'%)';
+  $('ov').setAttribute('viewBox',b.x+' '+b.y+' '+b.w+' '+b.h);}
+function applyBox(v,b){
+  var full={x:0,y:0,w:v.width,h:v.height,z:1},from=S.box||full,to=b||full;
+  if(zoomAnim)cancelAnimationFrame(zoomAnim),zoomAnim=null;
+  if(Math.abs(from.x-to.x)+Math.abs(from.y-to.y)+Math.abs(from.w-to.w)<1||S.mode==='sim'){setBox(v,b);return}
+  var t0=performance.now();(function step(t){var u=Math.min(1,(t-t0)/450),e=u*u*(3-2*u);
+    var bb={x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,w:from.w+(to.w-from.w)*e,h:from.h+(to.h-from.h)*e};bb.z=v.width/bb.w;
+    setBox(v,u<1?bb:b);if(u<1)zoomAnim=requestAnimationFrame(step);else zoomAnim=null})(t0);
+}
+var presetList=[];
+function renderPresets(hd){
+  var n=hole(),tee=R?R.tee:prefs.tee,list=[],note='';
+  if(hd){
+    var mt=mappedTee(hd,tee,n);
+    if(mt)list.push({label:tee+' tee'+(mt.candidate?' · candidate':mt.owner?' · owner-reported':''),ll:mt.ll,src:mt.owner?tee+' tee position reported by the owner (front of the shared tee box)':tee+' tee box (mapped'+(mt.sets.length>1?', shared with '+mt.sets.filter(function(s){return s!==tee}).join('/'):'')+')'});
+    else note='<b>'+tee+' tee position isn’t mapped on this hole</b>, so the '+tee+' scorecard yardage ('+yardsCard(n)+' yd) is shown and there’s no simulated '+tee+' tee start. ';
+    TEE_ORDER.forEach(function(t){if(t===tee)return;var m=mappedTee(hd,t,n);if(m&&!list.some(function(x){return x.ll===m.ll}))list.push({label:t+' tee (sim)',ll:m.ll,src:'SIMULATED from the '+t+' tee — not your tee'})});
+    hd.tees.filter(function(t){return !t.sets.length&&!list.some(function(x){return x.ll===t.ll})}).forEach(function(t){list.push({label:'Mapped tee · '+t.yards+' yd (sim)',ll:t.ll,src:'SIMULATED from a mapped tee box ('+t.yards+' yd along the line) that matches no scorecard tee within 10 yd'})});
+    if(mt&&mt.candidate)note+='The '+tee+' tee box here is a <b>candidate</b> (the map filed it under another hole); confirm on the course. ';
+  } else {
+    if(!C.hole_paths[n]){presetList=[];$('presets').innerHTML='';$('teeNote').innerHTML='Hole '+n+' isn’t built yet.';$('simBtn').hidden=true;return}
+    var p0=C.hole_paths[n][0];list.push({label:'Line start (not a tee)',ll:p0,src:'SIMULATED at the start of the mapped playing line — not a specific tee'});
+    note='Tee boxes for Hole '+n+' are not mapped yet; the '+tee+' scorecard yardage is shown. ';
+  }
+  var L=course.pathLengthYd(n);
+  [250,200,150,100,60].forEach(function(y){if(y<L-15){var ll=course.alongFromGreen(n,y);if(ll)list.push({label:y+' yd out',ll:ll,src:'SIMULATED '+y+' yd back from the green centre along the playing line (straight-line yardage can be shorter on a dogleg)'})}});
+  if(DEV&&ZOOM_HOLES.indexOf(n)>=0){[150,75,50,25,10].forEach(function(y){var ll=devPoint(n,y,false);if(ll)list.push({label:'DEV '+y,ll:ll,src:'DEV simulated '+y+' yd short of the green edge'})});
+    var bl=devPoint(n,15,true);if(bl)list.push({label:'DEV beyond 15',ll:bl,src:'DEV simulated 15 yd beyond the back edge of the green'})}
+  presetList=list;
+  var col=MIN_HOLES.indexOf(n)>=0;   // SIMULATE collapsed behind one button (Phase 1: Hole 2 only)
+  $('simBtn').hidden=!col;$('simBox').hidden=col&&!S.simOpen;
+  $('simBtn').textContent='SIMULATE '+(S.simOpen?'▾':'▸');$('simBtn').setAttribute('aria-expanded',String(!col||S.simOpen));
+  $('presets').innerHTML=list.map(function(p,i){return '<button data-i="'+i+'"'+(S.mode==='sim'&&S.meLabel===p.src?' class="on"':'')+'>'+p.label+'</button>'}).join('');
+  $('teeNote').innerHTML=note;
+}
+$('simBtn').onclick=function(){S.simOpen=!S.simOpen;renderPresets(S.hd&&S.hd.n===hole()?S.hd.data:null)};
+$('presets').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=presetList[+b.dataset.i];
+  if(gps.wanted())gps.stop(true);S.mode='sim';S.me=p.ll;S.acc=null;S.meLabel=p.src;S.target=null;setStatus(p.src+'. This is not your actual location.','warn');render()});
+$('stage').addEventListener('click',function(e){
+  var hd=S.hd&&S.hd.data;if(!hd||!S.me)return;var vv=hd.views[S.view],r=$('stage').getBoundingClientRect(),bx=S.box||{x:0,y:0,w:vv.width,h:vv.height},x=bx.x+(e.clientX-r.left)/r.width*bx.w,y=bx.y+(e.clientY-r.top)/r.height*bx.h;
+  var uv=vv.V.unproject(x,y);if(!uv)return;
+  if(S.tapMode==='me'){if(gps.wanted())gps.stop(true);S.mode='sim';S.me=hd.hole.frame.toLonLat(uv[0],uv[1]);S.meLabel='SIMULATED at the spot you tapped';S.target=null;setStatus(S.meLabel+'.','warn')}else S.target=uv;
+  render()});
+$('mTarget').onclick=function(){S.tapMode='target';this.classList.add('on');$('mMe').classList.remove('on')};
+$('mMe').onclick=function(){S.tapMode='me';this.classList.add('on');$('mTarget').classList.remove('on')};
+$('vTee').onclick=function(){S.view='tee';S.viewManual=true;render()};$('vApp').onclick=function(){S.view='approach';S.viewManual=true;render()};
+
+// ---------- GPS (V2.3.1 behaviour via PCaddie.Gps)
+function setStatus(t,k){var el=$('gpsStatus');el.textContent=t;el.className='status '+(k||'')}
+var gps=new K.Gps(store,{
+  onFix:function(pt,acc){S.mode='live';S.me=pt;S.acc=acc;S.meLabel='';
+    var nh=auto.step(pt,hole(),prefs.autoHole,'live');
+    if(nh&&R){R.hole=nh;saveRound();S.target=null;S.viewManual=false;toast('Automatically selected Hole '+nh+'. Use Prev/Next to override.')}
+    render()},
+  onStatus:function(t,k){setStatus(t,k)},
+  onStop:function(){S.mode='off';S.me=null;S.acc=null;render()}
+});
+$('gpsBtn').onclick=function(){if(gps.wanted())gps.stop();else{if(S.mode==='sim'){S.mode='off';S.me=null}gps.start()}render()};
+function updWake(){$('wakeBtn').textContent='Keep screen on while GPS runs · '+(gps.wakeOn?'ON':'OFF')}
+$('wakeBtn').onclick=function(){gps.setWake(!gps.wakeOn);updWake()};
+
+// ---------- GREEN tab (owner-supplied heat map / 3D contour screenshots; no pins in this version)
+S.gview='heat';
+function renderGreen(){
+  var n=hole(),G=C.green_images[n];$('gHeat').classList.toggle('on',S.gview==='heat');$('g3d').classList.toggle('on',S.gview==='3d');
+  if(!G){$('greenHost').innerHTML='';$('pinMsg').className='pinmsg warn';$('pinMsg').textContent='Hole '+n+': green not built yet.';return}
+  var src=S.gview==='3d'?G.contours3d:G.heatmap;
+  if(!$('greenImg')||$('greenImg').getAttribute('src')!==src)$('greenHost').innerHTML='<img id="greenImg" src="'+src+'" alt="Hole '+n+' green" style="max-width:100%;max-height:70svh;border-radius:12px">';
+  $('pinMsg').className='pinmsg';$('pinMsg').textContent=S.gview==='3d'?'3D contour view (perspective, as supplied). Arrows show the slope direction.':'Heat map: red = high, blue = low (relative only). Arrows show the slope direction.';
+}
+$('gHeat').onclick=function(){S.gview='heat';renderGreen()};$('g3d').onclick=function(){S.gview='3d';renderGreen()};
+// swipe on the green to change holes (V2.3.1)
+var swX=null,swY=null,gc=$('greenCard');
+gc.addEventListener('touchstart',function(e){if(e.touches.length!==1){swX=null;return}swX=e.touches[0].clientX;swY=e.touches[0].clientY},{passive:true});
+gc.addEventListener('touchend',function(e){if(swX===null)return;var dx=e.changedTouches[0].clientX-swX,dy=e.changedTouches[0].clientY-swY;swX=null;if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy)){var b=$(dx<0?'next':'prev');if(!b.disabled)b.click()}},{passive:true});
+
+// ---------- SCORE tab (V2.3.1 rules)
+function renderScore(){
+  if(!R)return;var n=hole(),h=R.holes[n-1],yds=card.yards(R.tee),src=card.source(R.tee);
+  $('sHole').textContent=n;$('sPar').textContent=PARS[n-1];$('sYds').textContent=R.tee+' '+yds[n-1]+' yd';
+  $('strokes').textContent=h.strokes==null?'—':h.strokes;$('putts').textContent=h.putts==null?'—':h.putts;
+  if(document.activeElement!==$('notes'))$('notes').value=h.notes||'';if(document.activeElement!==$('pinText'))$('pinText').value=h.pin||'';$('fairway').value=h.fairway||'';
+  var t=K.totals(R,PARS);$('tStrokes').textContent=t.strokes==null?'—':t.strokes;$('tPar').textContent=t.toPar;$('tPutts').textContent=t.putts;$('tFw').textContent=t.fairways;
+  function sum(a,b){var x=K.totals(R,PARS,a,b),y=0;for(var i=a-1;i<b;i++)y+=yds[i];var p=0;for(i=a-1;i<b;i++)p+=PARS[i];var pu=0,any=false;for(i=a-1;i<b;i++)if(R.holes[i].putts!=null){pu+=R.holes[i].putts;any=true}
+    return '<td>'+p+'</td><td'+(src==='provisional'?' class="prov"':'')+'>'+y+'</td><td>'+(x.strokes==null?'—':x.strokes)+'</td><td>'+(any?pu:'—')+'</td>'}
+  var rows='<tr><th>HOLE</th><th>PAR</th><th>'+R.tee.toUpperCase()+'</th><th>SCORE</th><th>PUTTS</th></tr>';
+  for(var i=0;i<18;i++){var x=R.holes[i];rows+='<tr data-n="'+(i+1)+'"'+(i+1===n?' class="cur"':'')+'><td>'+(i+1)+'</td><td>'+PARS[i]+'</td><td'+(src==='provisional'?' class="prov"':'')+'>'+yds[i]+'</td><td>'+(x.strokes==null?'—':x.strokes)+'</td><td>'+(x.putts==null?'—':x.putts)+'</td></tr>';
+    if(i===8)rows+='<tr class="sum"><td>OUT</td>'+sum(1,9)+'</tr>'}
+  rows+='<tr class="sum"><td>IN</td>'+sum(10,18)+'</tr><tr class="sum"><td>TOT</td>'+sum(1,18)+'</tr>';
+  $('scTable').innerHTML=rows;
+  var tot=card.yards(R.tee).reduce(function(a,b){return a+b},0),orig=card.original(R.tee).reduce(function(a,b){return a+b},0);
+  $('scNote').innerHTML=src==='provisional'?R.tee+' yardages are the <b>newer figures (provisional)</b> — total '+tot.toLocaleString()+' yd; not yet confirmed against a club-issued card. Published card: '+orig.toLocaleString()+' yd. Scorecard yardage stays fixed; live GPS distances are measured separately.':R.tee+' yardages from the published scorecard (total '+tot.toLocaleString()+' yd). Live GPS distances are measured separately.';
+  $('roundDate').value=R.date;$('teeBtn2').innerHTML='<span class="dot" style="background:'+TEE_COLORS[R.tee]+'"></span>'+R.tee;
+  var H=store.get('history')||[];
+  $('history').innerHTML=H.length?'<table>'+H.slice().reverse().map(function(r,i){var t=K.totals(r,PARS);return '<tr><td>'+r.date+' · '+r.tee+'</td><td class="n">'+(t.strokes==null?'—':t.strokes)+' ('+t.toPar+')</td><td class="n">'+t.putts+' putts</td><td class="n"><button class="btn2" data-h="'+(H.length-1-i)+'" style="padding:5px 8px">CSV</button></td></tr>'}).join('')+'</table>':'<table><tr><td>No finished V3 rounds yet.</td></tr></table>';
+}
+$('scTable').addEventListener('click',function(e){var tr=e.target.closest('tr[data-n]');if(tr)goHole(+tr.dataset.n,true)});
+function adj(f,d){K.adjust(R,hole(),f,d,PARS);saveRound();render()}
+$('sPlus').onclick=function(){adj('strokes',1)};$('sMinus').onclick=function(){adj('strokes',-1)};$('pPlus').onclick=function(){adj('putts',1)};$('pMinus').onclick=function(){adj('putts',-1)};
+$('fairway').onchange=function(e){R.holes[hole()-1].fairway=e.target.value;saveRound();renderScore()};
+$('notes').oninput=function(e){R.holes[hole()-1].notes=e.target.value;saveRound()};
+$('pinText').oninput=function(e){R.holes[hole()-1].pin=e.target.value;saveRound()};
+$('roundDate').onchange=function(e){R.date=e.target.value;saveRound();render()};
+function download(name,text){var url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},2000)}
+function roundCSV(r){var src=card.source(r.tee);return K.csv(r,PARS,card.yards(r.tee),src==='provisional'?'newer card (provisional)':'published card')}
+$('export').onclick=function(){download('falmouth_round_'+R.date+'.csv',roundCSV(R))};
+$('history').addEventListener('click',function(e){var b=e.target.closest('button[data-h]');if(!b)return;var r=(store.get('history')||[])[+b.dataset.h];if(r)download('falmouth_round_'+r.date+'.csv',roundCSV(r))});
+$('finish').onclick=function(){if(!confirm('Finish this round? It is saved to round history on this phone and a new round starts.'))return;
+  var H=store.get('history')||[];R.finished=new Date().toISOString();H.push(R);store.set('history',H);R=null;store.remove('round');openTee('start')};
+
+// ---------- tee choice (start of round / during the round); persisted in V3 prefs
+var teeMode='start',teePick=null;
+function openTee(mode){teeMode=mode;teePick=R?R.tee:prefs.tee;
+  $('teeTitle').textContent=mode==='start'?'Start a round':'Change tee';
+  $('teeSub').textContent=mode==='start'?'Confirm your tee. White is the default; you can change it during the round.':'Scorecard yardages switch to the new tee. Scores already entered are kept. Live GPS distances don’t depend on the tee.';
+  $('dateRow').hidden=mode!=='start';$('teeCancelRow').hidden=mode==='start';$('teeGo').textContent=mode==='start'?'Start round':'Use this tee';
+  $('startDate').value=K.todayStr();drawTees();$('teeModal').classList.add('open')}
+function drawTees(){$('teeList').innerHTML=TEE_ORDER.map(function(t){var y=card.yards(t),tot=y.reduce(function(a,b){return a+b},0),src=card.source(t),o=C.scorecard.original.tees[t];
+  return '<button class="teebtn'+(t===teePick?' on':'')+'" data-t="'+t+'"><span><span class="dot" style="background:'+TEE_COLORS[t]+'"></span>'+t+(t==='White'?' (default)':'')+'</span><small>'+tot.toLocaleString()+' yd'+(src==='provisional'?' · provisional<br>published '+o.total.toLocaleString():'')+'<br>rating '+o.rating+' / slope '+o.slope+'</small></button>'}).join('');
+  $('cardSrc').innerHTML='Yardages: '+C.scorecard.original.sources[0].name+'.'}
+$('teeList').addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(!b)return;teePick=b.dataset.t;drawTees()});
+$('teeGo').onclick=function(){prefs.tee=teePick;savePrefs();
+  if(teeMode==='start'){R=K.newRound(teePick,$('startDate').value||K.todayStr());R.hole=C.flyover_holes[0]||1;saveRound()}else{R.tee=teePick;saveRound()}
+  $('teeModal').classList.remove('open');render()};
+$('teeCancel').onclick=function(){$('teeModal').classList.remove('open')};
+$('cardBtn').onclick=function(){openTee(R?'change':'start')};$('teeBtn2').onclick=function(){openTee('change')};
+
+// ---------- holes / tabs
+function goHole(n,manual){if(!R||n<1||n>18)return;R.hole=n;saveRound();S.target=null;S.viewManual=false;
+  if(manual){prefs.autoHole=false;savePrefs();auto.reset()}
+  if(S.mode==='sim')S.me=null,S.mode='off',setStatus('Pick a simulated position or start GPS.','');
+  render()}
+$('prev').onclick=function(){goHole(hole()-1,true)};$('next').onclick=function(){goHole(hole()+1,true)};
+$('autoBtn').onclick=function(){prefs.autoHole=!prefs.autoHole;auto.reset();savePrefs();render()};
+function setTab(t){S.tab=t;['fly','green','score'].forEach(function(k){$({fly:'pFly',green:'pGreen',score:'pScore'}[k]).hidden=k!==t;$({fly:'tFly',green:'tGreen',score:'tScore'}[k]).classList.toggle('on',k===t)});render();window.scrollTo(0,0)}
+$('tFly').onclick=function(){setTab('fly')};$('tGreen').onclick=function(){setTab('green')};$('tScore').onclick=function(){setTab('score')};
+
+function render(){
+
+  var n=hole();
+  if(!S.hd||S.hd.n!==n){S.hd={n:n,data:null};loadHole(n,function(d){if(S.hd&&S.hd.n===n){S.hd.data=d;render()}})}
+  renderHeader();
+  if(S.tab==='fly')renderFly();else renderReadout();
+  if(S.tab==='green')renderGreen();
+  if(S.tab==='score')renderScore();
+}
+$('fine').innerHTML='Live GPS uses the Pocasset method: front/back follow the line from you through the green centre; straight-line distances, no elevation or wind. Scorecard yardage stays fixed for your tee and never replaces GPS distances. '+
+ 'Course outlines are from OpenStreetMap and are <b>unverified</b> (hazards labelled UNVERIFIED until checked). Woods are illustrative. '+
+ 'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
+updWake();
+window.__play={zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
+  fix:function(lon,lat,acc){gps.setWanted(true);gps.fix({coords:{longitude:lon,latitude:lat,accuracy:acc==null?5:acc}})}};
+gps.attach();
+if(!R)openTee('start');
+render();
+})();
+</script>
+</body>
+</html>

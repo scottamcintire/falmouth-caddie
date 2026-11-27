@@ -1,0 +1,574 @@
+{
+ "type": "FeatureCollection",
+ "schema": "pocasset-v3/hole@1",
+ "crs_note": "Coordinates are WGS84 longitude/latitude (EPSG:4326, RFC 7946), copied unchanged from the source.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H09-BK-01",
+    "class": "bunker",
+    "along_m": 327.1,
+    "position": "green-front-left",
+    "offset_m": 9.6,
+    "geometry_status": "unverified",
+    "assignment": "source",
+    "source": {
+     "file": "falmouth_course_features.geojson",
+     "ref": "osm:way/981299967",
+     "osm_version": 1,
+     "licence": "ODbL-1.0 © OpenStreetMap contributors"
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.5479081,
+       41.5881375
+      ],
+      [
+       -70.5479293,
+       41.5881466
+      ],
+      [
+       -70.5479597,
+       41.5881421
+      ],
+      [
+       -70.5479824,
+       41.5881285
+      ],
+      [
+       -70.5479976,
+       41.5881024
+      ],
+      [
+       -70.5479946,
+       41.5880842
+      ],
+      [
+       -70.547949,
+       41.5880751
+      ],
+      [
+       -70.5479111,
+       41.5880853
+      ],
+      [
+       -70.5478413,
+       41.5880831
+      ],
+      [
+       -70.5478003,
+       41.5880956
+      ],
+      [
+       -70.5477912,
+       41.5881273
+      ],
+      [
+       -70.5478003,
+       41.5881466
+      ],
+      [
+       -70.5478292,
+       41.58815
+      ],
+      [
+       -70.5478595,
+       41.58815
+      ],
+      [
+       -70.5478701,
+       41.5881285
+      ],
+      [
+       -70.5478899,
+       41.5881262
+      ],
+      [
+       -70.5479081,
+       41.5881375
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H09-FW-01",
+    "class": "fairway",
+    "along_m": 211.0,
+    "position": null,
+    "offset_m": 16.8,
+    "geometry_status": "unverified",
+    "assignment": "source",
+    "source": {
+     "file": "falmouth_course_features.geojson",
+     "ref": "osm:way/981299965",
+     "osm_version": 2,
+     "licence": "ODbL-1.0 © OpenStreetMap contributors"
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.5458291,
+       41.5893724
+      ],
+      [
+       -70.5457551,
+       41.5893132
+      ],
+      [
+       -70.5457347,
+       41.5892178
+      ],
+      [
+       -70.5458036,
+       41.5891262
+      ],
+      [
+       -70.5459159,
+       41.5889411
+      ],
+      [
+       -70.5459542,
+       41.5887712
+      ],
+      [
+       -70.546069,
+       41.588609
+      ],
+      [
+       -70.5461813,
+       41.5884639
+      ],
+      [
+       -70.5463701,
+       41.588401
+      ],
+      [
+       -70.5465921,
+       41.5883437
+      ],
+      [
+       -70.546832,
+       41.5883113
+      ],
+      [
+       -70.5470871,
+       41.5882597
+      ],
+      [
+       -70.5473959,
+       41.5881967
+      ],
+      [
+       -70.5476383,
+       41.5881872
+      ],
+      [
+       -70.5477583,
+       41.5881891
+      ],
+      [
+       -70.5478731,
+       41.5881796
+      ],
+      [
+       -70.5479292,
+       41.5881777
+      ],
+      [
+       -70.5479522,
+       41.5881853
+      ],
+      [
+       -70.5479726,
+       41.5882387
+      ],
+      [
+       -70.5479037,
+       41.5882597
+      ],
+      [
+       -70.5476077,
+       41.5883666
+      ],
+      [
+       -70.5473551,
+       41.5884544
+      ],
+      [
+       -70.5469825,
+       41.5885136
+      ],
+      [
+       -70.5467299,
+       41.5885632
+      ],
+      [
+       -70.5464849,
+       41.5886319
+      ],
+      [
+       -70.546291,
+       41.5888151
+      ],
+      [
+       -70.5461251,
+       41.5890308
+      ],
+      [
+       -70.5460588,
+       41.5891682
+      ],
+      [
+       -70.5460307,
+       41.5892846
+      ],
+      [
+       -70.5459465,
+       41.5893648
+      ],
+      [
+       -70.5458291,
+       41.5893724
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H09-GR-01",
+    "class": "green",
+    "along_m": 342.9,
+    "position": null,
+    "offset_m": 0.5,
+    "geometry_status": "unverified",
+    "assignment": "source",
+    "source": {
+     "file": "falmouth_course_features.geojson",
+     "ref": "osm:way/981299966",
+     "osm_version": 2,
+     "licence": "ODbL-1.0 © OpenStreetMap contributors"
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.5480522,
+       41.5882431
+      ],
+      [
+       -70.5480067,
+       41.5882272
+      ],
+      [
+       -70.5479839,
+       41.5881886
+      ],
+      [
+       -70.5479976,
+       41.5881512
+      ],
+      [
+       -70.5480279,
+       41.5881171
+      ],
+      [
+       -70.5480886,
+       41.5880865
+      ],
+      [
+       -70.5481736,
+       41.5880774
+      ],
+      [
+       -70.5482343,
+       41.5880944
+      ],
+      [
+       -70.548251,
+       41.5881409
+      ],
+      [
+       -70.5482313,
+       41.5881659
+      ],
+      [
+       -70.5481599,
+       41.5882056
+      ],
+      [
+       -70.5481129,
+       41.5882397
+      ],
+      [
+       -70.5480522,
+       41.5882431
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H09-CL-01",
+    "class": "centerline",
+    "along_m": 187.6,
+    "position": null,
+    "offset_m": 0.0,
+    "geometry_status": "unverified",
+    "assignment": "source",
+    "source": {
+     "file": "falmouth_course_features.geojson",
+     "ref": "osm:way/1006250781",
+     "osm_version": 1,
+     "licence": "ODbL-1.0 © OpenStreetMap contributors"
+    }
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -70.5454762,
+      41.5900881
+     ],
+     [
+      -70.5463022,
+      41.5885183
+     ],
+     [
+      -70.5481072,
+      41.5881595
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H09-TE-01",
+    "class": "tee",
+    "along_m": 0.0,
+    "position": null,
+    "offset_m": 31.6,
+    "geometry_status": "unverified",
+    "assignment": "source",
+    "source": {
+     "file": "falmouth_course_features.geojson",
+     "ref": "osm:way/981299962",
+     "osm_version": 1,
+     "licence": "ODbL-1.0 © OpenStreetMap contributors"
+    },
+    "measured_yards": 376,
+    "tee_sets": []
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.5454481,
+       41.5904073
+      ],
+      [
+       -70.5454124,
+       41.5903944
+      ],
+      [
+       -70.5453964,
+       41.5903634
+      ],
+      [
+       -70.5454175,
+       41.5903439
+      ],
+      [
+       -70.5454494,
+       41.5903334
+      ],
+      [
+       -70.5454819,
+       41.5903439
+      ],
+      [
+       -70.5454979,
+       41.5903615
+      ],
+      [
+       -70.5454998,
+       41.5903878
+      ],
+      [
+       -70.5454825,
+       41.5904049
+      ],
+      [
+       -70.5454481,
+       41.5904073
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H09-TE-02",
+    "class": "tee",
+    "along_m": 1.6,
+    "position": null,
+    "offset_m": 4.2,
+    "geometry_status": "unverified",
+    "assignment": "source",
+    "source": {
+     "file": "falmouth_course_features.geojson",
+     "ref": "osm:way/981299963",
+     "osm_version": 1,
+     "licence": "ODbL-1.0 © OpenStreetMap contributors"
+    },
+    "measured_yards": 374,
+    "tee_sets": []
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.545517,
+       41.5901707
+      ],
+      [
+       -70.5454832,
+       41.5901649
+      ],
+      [
+       -70.545466,
+       41.5901482
+      ],
+      [
+       -70.5454602,
+       41.5901234
+      ],
+      [
+       -70.5454762,
+       41.5900881
+      ],
+      [
+       -70.5454857,
+       41.5900547
+      ],
+      [
+       -70.5455119,
+       41.5900208
+      ],
+      [
+       -70.5455463,
+       41.5900089
+      ],
+      [
+       -70.5455757,
+       41.5900113
+      ],
+      [
+       -70.5456012,
+       41.5900232
+      ],
+      [
+       -70.5455961,
+       41.5900538
+      ],
+      [
+       -70.5455687,
+       41.5901287
+      ],
+      [
+       -70.5455502,
+       41.5901602
+      ],
+      [
+       -70.545517,
+       41.5901707
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H09-TE-03",
+    "class": "tee",
+    "along_m": 52.7,
+    "position": null,
+    "offset_m": 3.4,
+    "geometry_status": "unverified",
+    "assignment": "source",
+    "source": {
+     "file": "falmouth_course_features.geojson",
+     "ref": "osm:way/981299964",
+     "osm_version": 1,
+     "licence": "ODbL-1.0 © OpenStreetMap contributors"
+    },
+    "measured_yards": 318,
+    "tee_sets": []
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.5456939,
+       41.5896759
+      ],
+      [
+       -70.5457245,
+       41.5896453
+      ],
+      [
+       -70.5457194,
+       41.589611
+      ],
+      [
+       -70.5456811,
+       41.5895919
+      ],
+      [
+       -70.5456454,
+       41.58959
+      ],
+      [
+       -70.5456301,
+       41.5896186
+      ],
+      [
+       -70.5456122,
+       41.5896606
+      ],
+      [
+       -70.5456479,
+       41.5896778
+      ],
+      [
+       -70.5456939,
+       41.5896759
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

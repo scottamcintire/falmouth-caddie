@@ -1,0 +1,26 @@
+{
+ "schema": "falmouth/green-asset@1",
+ "hole": 9,
+ "source": "Owner-supplied screenshots of a commercial green-reading app (IMG_8988 heat map, IMG_8987 3D contour view), Hole 9, 26 Nov 2026. Owner confirmed approval to publish (26 Nov 2026).",
+ "files": {
+  "hole09_heatmap.png": {
+   "from": "reference/IMG_8988_heatmap.png",
+   "sha256": "06cd8746f90a64de2ba1eae793d4fb2422f5c556a5d2e988533faae59733e30b",
+   "source_sha256": "fff9746d65a7dd72379924483b75c487451937fe73f0ddb7d9718a0a5ec4be4b"
+  },
+  "hole09_contours3d.png": {
+   "from": "reference/IMG_8987_3d.png",
+   "sha256": "6e04097cc5a1d3b6b9bf4cebe2dd1edf8dcc52e2334bdf3380f2b7b363c2f1f1",
+   "source_sha256": "7f8f66685f7a9e327c18456c435209995b1e7a09516e251a0de484fd37ef5a74"
+  }
+ },
+ "operations": [
+  "crop to the green and its Front/Back labels",
+  "legend (High/Low) copied unchanged into the corner",
+  "the source app's own pin marker (white dot, glow and teardrop tail) removed: heat map \u2014 the marker area inpainted from the surrounding colours, then the black slope arrow it covered redrawn from its own visible part (upper half of the head = mirror of the visible lower half; shaft continued straight); 3D view \u2014 only the red marker pixels (dilated 2 px) inpainted",
+  "no recolouring, resampling, warping or re-drawing; colours, contour lines and slope arrows are the source pixels"
+ ],
+ "not_known": "No elevation values, contour interval, slope percentages or scale are given by the source; none are shown or implied.",
+ "orientation": "Front at the bottom, looking along the straight tee-to-green line (bearing ~225 deg). Check vs OSM outline: major-axis tilt heat map +8.4 deg vs OSM +10.9 deg when viewed along 225 deg (agree within 2.5 deg); aspect 1.85 vs 1.58 (OSM outline is a coarse 13-point trace).",
+ "registration": "Display only. The image is not georeferenced; GPS distances use the OSM green outline."
+}

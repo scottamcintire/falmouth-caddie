@@ -1,0 +1,103 @@
+{
+ "schema": "falmouth/sources-lock@1",
+ "note": "Every source file is read-only and checksum-locked. Tools stop if a checksum changes.",
+ "sources": [
+  {
+   "file": "osm/osm_falmouth_hole09_area_2026-11-27.json",
+   "role": "osm_extract",
+   "sha256": "5622a4e0e9f429f89cec2bfb2013f9b41ec011ca4df5e01cccae706ca99a9bec",
+   "origin": "OpenStreetMap via the Overpass API (overpass-api.de), fetched in the owner's Mac browser pane (the cloud workspace cannot reach OSM). Selection: ways with any vertex within 200 m of Osprey Hole 9's playing line (way/1006250781). Coordinates rounded to 1e-7 deg.",
+   "osm_base": "2026-11-27T03:35:51Z",
+   "query": "way(29843255);map_to_area->.c;(way(area.c)[\"golf\"];way(area.c)[\"natural\"=\"water\"];way(area.c)[\"leisure\"=\"golf_course\"];way(29843255););out geom meta;",
+   "full_response_sha256": "481e7341966e02ae9b8d0c4dcef5f53d97b3d85d23f14a63b7cb56a0eac3f9c3",
+   "transfer": "gzip -> base64 (7,876 chars), SHA-256 of the decoded JSON checked against the browser",
+   "licence": "ODbL-1.0 \u00a9 OpenStreetMap contributors",
+   "added": "2026-11-27"
+  },
+  {
+   "file": "falmouth_course_features.geojson",
+   "role": "course_features",
+   "sha256": "76ae6ecf8f68845609cc73b13382a301f74e1acef5922b52df952d10fcf95b7e",
+   "origin": "DERIVED by tools/osm_to_features.py from osm/osm_falmouth_hole09_area_2026-11-27.json: geometry unchanged, hole assignment by the rules stated in the tool.",
+   "licence": "ODbL-1.0 \u00a9 OpenStreetMap contributors",
+   "added": "2026-11-27"
+  },
+  {
+   "file": "elevation/usgs3dep_2021_falmouth_hole09_2m.dm16.gz",
+   "role": "elevation",
+   "sha256": "eb8f2b41d8c972b3466cbbe789a11ba5516b940f6cf8f36120383aff892eb009",
+   "origin": "USGS 3D Elevation Program (3DEP) 1 m bare-earth DEM, project MA_CentralEastern_2021_B21, tile USGS_1M_19_x37y461 (raster OBJECTID 141445, locked mosaic rule) \u2014 the same 2021 survey Pocasset V3 uses. Exported at native 1 m on EPSG:6348 in the owner's Mac browser, block-averaged to 2 m and encoded for transfer.",
+   "request": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?f=image&bbox=370810,4605060,371340,4605600&bboxSR=6348&imageSR=6348&size=530,540&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_NearestNeighbor&compression=None&mosaicRule={\"mosaicMethod\":\"esriMosaicLockRaster\",\"lockRasterIds\":[141445]}",
+   "native_export": {
+    "format": "TIFF float32 (tiled 128x128, uncompressed), 530x540 at 1 m",
+    "bytes": 1639801,
+    "sha256": "3a2c1271bddca1ff93e80107add3e3030442b521874dd566d4d2e3bdec682a59",
+    "z_min_m": 3.96,
+    "z_max_m": 15.2,
+    "nodata_cells": 0
+   },
+   "transfer": {
+    "encoding": "2x2 block mean -> decimetres -> int16 row-delta -> gzip -> base64",
+    "base64_sha256": "a70bc280ae18e9ffba4d77b51a6819d9474cb432a69dbf52ba5b08f903c547ea",
+    "base64_chars": 33412,
+    "quantisation": "0.1 m"
+   },
+   "grid": {
+    "crs": "EPSG:6348 NAD83(2011) / UTM zone 19N",
+    "ul_easting": 370810.0,
+    "ul_northing": 4605600.0,
+    "cell_m": 2.0,
+    "cols": 265,
+    "rows": 270,
+    "row_order": "north to south",
+    "vertical": "NAVD88 (GEOID18), metres",
+    "sample": "cell centre = mean of the 4 native 1 m cells"
+   },
+   "survey": {
+    "dates": "flown 20 Mar - 24 Apr 2021 (leaf-off)",
+    "quality_level": "QL1 (USGS Lidar Base Specification)"
+   },
+   "licence": "US Government work (USGS), public domain. Credit: U.S. Geological Survey, 3D Elevation Program.",
+   "limitations": "2021 ground: general landform only, never bunker/tee shapes or distances. Bare earth. NAD83(2011) vs WGS84 outlines ~1-1.5 m apart (not corrected, below grid size).",
+   "added": "2026-11-27",
+   "coverage_lonlat_inner_box": {
+    "west": -70.54992414,
+    "east": -70.54368367,
+    "south": 41.58687889,
+    "north": 41.59165552,
+    "note": "largest lon/lat box fully inside the UTM grid (conservative); used by pcv3.py to decide whether a hole is covered"
+   }
+  },
+  {
+   "file": "canopy/naip2023_canopy_falmouth_hole09_2m.u8.gz",
+   "role": "tree_canopy",
+   "sha256": "fe9cea11107e5a85aba1c7fb16060a8ea8822a06a07022ca737b5e120d3bf091",
+   "origin": "DERIVED: tree-canopy mask classified from USDA NAIP 4-band orthoimagery tile m_4107028_ne_19_030_20230811 (flown 11 Aug 2023, leaf-on) via the USGS NAIPPlus ImageServer (lockRasterIds 72852), 1 m on the elevation grid, classified in the owner's Mac browser with tools/canopy_browser.js (unchanged Pocasset thresholds), then 2 m cells = count of canopy 1 m cells (0-4).",
+   "grid": {
+    "crs": "EPSG:6348 NAD83(2011) / UTM zone 19N",
+    "ul_easting": 370810.0,
+    "ul_northing": 4605600.0,
+    "cell_m": 2.0,
+    "cols": 265,
+    "rows": 270,
+    "row_order": "north to south",
+    "values": "0-4 = number of the cell's four 1 m sub-cells classified as canopy"
+   },
+   "transfer": {
+    "encoding": "uint8 -> gzip -> base64",
+    "base64_sha256": "bcf2fe911224915ae3c9637f6adc84023eba333df0cdc1420d82aeb7d14a033e",
+    "base64_chars": 9036
+   },
+   "check": "Canopy (>=2 of 4 sub-cells) covers 0-4% of the Hole 9 green, fairway, tees and bunker cells.",
+   "licence": "NAIP imagery: USDA, public domain. Derived mask: project data. Trees in the flyover are ILLUSTRATIVE.",
+   "added": "2026-11-27",
+   "coverage_lonlat_inner_box": {
+    "west": -70.54992414,
+    "east": -70.54368367,
+    "south": 41.58687889,
+    "north": 41.59165552,
+    "note": "largest lon/lat box fully inside the UTM grid (conservative); used by pcv3.py to decide whether a hole is covered"
+   }
+  }
+ ]
+}
