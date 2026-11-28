@@ -30,3 +30,10 @@ Move Me; tee choice; scoring, OUT/IN/TOT, persistence; storage only under `falmo
 
 ## Next
 Stop for owner approval of Hole 9 before Holes 1–8 and 10–18 (the Overpass query already covers the whole course area).
+
+## v0.2.0-hole09-greenkit — 27 Nov 2026
+
+- The Hole 9 Green tab heat map is now the greenkit rendering in the approved Pocasset style (owner visual approval and licensing approval, 27 Nov 2026). It is built with the AI Caddie platform (`ai-caddie-platform`, `pipeline/greens/run_greenkit_course.py`), and the platform build is byte-identical to this `docs/`.
+- The 3D contour view is unchanged. The Green tab caption has been updated.
+- Release test: 123/123 PASS, with the test unchanged.
+- No change to GPS, yardages, tees, hazards, flyovers, Move Me or scoring.

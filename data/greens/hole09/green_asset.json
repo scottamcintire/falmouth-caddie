@@ -1,12 +1,13 @@
 {
  "schema": "falmouth/green-asset@1",
  "hole": 9,
- "source": "Owner-supplied screenshots of a commercial green-reading app (IMG_8988 heat map, IMG_8987 3D contour view), Hole 9, 26 Nov 2026. Owner confirmed approval to publish (26 Nov 2026).",
+ "source": "Heat map: greenkit rendering (approved Pocasset Hole 2 style) of the owner-supplied green-reading screenshot IMG_8988; 3D view: owner-supplied screenshot IMG_8987. Green approved by the owner 27 Nov 2026; image licensing approved by the owner 27 Nov 2026.",
  "files": {
   "hole09_heatmap.png": {
-   "from": "reference/IMG_8988_heatmap.png",
-   "sha256": "06cd8746f90a64de2ba1eae793d4fb2422f5c556a5d2e988533faae59733e30b",
-   "source_sha256": "fff9746d65a7dd72379924483b75c487451937fe73f0ddb7d9718a0a5ec4be4b"
+   "from": "courses/falmouth/greens/hole09/greenkit_proposed/Falmouth_Hole09_Green_701x1200.png (ai-caddie-platform)",
+   "sha256": "095f56db0fceb8829215f1ed84f585ce6396a55b01c4e0a6942b24dc161e3669",
+   "source_sha256": "fff9746d65a7dd72379924483b75c487451937fe73f0ddb7d9718a0a5ec4be4b",
+   "made_by": "pipeline/greens/run_greenkit_course.py falmouth 9 (greenkit unchanged, no pin registration)"
   },
   "hole09_contours3d.png": {
    "from": "reference/IMG_8987_3d.png",
@@ -15,12 +16,10 @@
   }
  },
  "operations": [
-  "crop to the green and its Front/Back labels",
-  "legend (High/Low) copied unchanged into the corner",
-  "the source app's own pin marker (white dot, glow and teardrop tail) removed: heat map \u2014 the marker area inpainted from the surrounding colours, then the black slope arrow it covered redrawn from its own visible part (upper half of the head = mirror of the visible lower half; shaft continued straight); 3D view \u2014 only the red marker pixels (dilated 2 px) inpainted",
-  "no recolouring, resampling, warping or re-drawing; colours, contour lines and slope arrows are the source pixels"
+  "heat map: greenkit extract + render, unchanged greenkit and STYLE; silhouette pre-extraction for the transparent route (docs/GREEN_RENDERING_PROCESS.md); 13/13 slope arrows and 15/15 colour bands from the source; no pin",
+  "3D view: unchanged from v0.1.0 (crop; source pin marker pixels inpainted)"
  ],
- "not_known": "No elevation values, contour interval, slope percentages or scale are given by the source; none are shown or implied.",
+ "not_known": "No elevation values, contour interval, slope percentages or scale are given by the source; none are shown or implied. Colours are relative high/low only.",
  "orientation": "Front at the bottom, looking along the straight tee-to-green line (bearing ~225 deg). Check vs OSM outline: major-axis tilt heat map +8.4 deg vs OSM +10.9 deg when viewed along 225 deg (agree within 2.5 deg); aspect 1.85 vs 1.58 (OSM outline is a coarse 13-point trace).",
  "registration": "Display only. The image is not georeferenced; GPS distances use the OSM green outline."
 }
