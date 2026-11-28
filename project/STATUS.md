@@ -37,3 +37,10 @@ Stop for owner approval of Hole 9 before Holes 1–8 and 10–18 (the Overpass q
 - The 3D contour view is unchanged. The Green tab caption has been updated.
 - Release test: 123/123 PASS, with the test unchanged.
 - No change to GPS, yardages, tees, hazards, flyovers, Move Me or scoring.
+
+## v0.2.1-hole09-greenkit — 27 Nov 2026
+
+- The Hole 9 green has been re-rendered with the Falmouth reference style (owner request): contour lines about 18% more visible and shading slightly stronger.
+- Shape, colour bands, elevation order, arrows and orientation are unchanged; the extraction is identical.
+- Release test: 123/123.
+- No change to GPS, tees, hazards or any other function.
