@@ -116,7 +116,8 @@ main{min-height:calc(100svh - 260px)}
 .advc b{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .advdiv{width:1px;height:32px;background:#2f7a52}
 .advchev{font-size:16px;color:#9fd8b4;text-align:center}
-#advBody{padding:4px 12px 6px;font-size:13.5px;line-height:1.4;color:#e4f3ea;max-height:min(58vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#advBody{position:relative;padding:4px 12px 6px;font-size:13.5px;line-height:1.4;color:#e4f3ea;max-height:min(58vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#advBody .advx{position:sticky;top:0;float:right;margin:2px -4px 0 8px;width:44px;height:44px;border-radius:12px;border:1px solid #2f7a52;background:#0e2e1e;color:#fff;font-size:26px;line-height:1;font-weight:700;z-index:1}   /* v0.4.2 close */
 #advBody .rem{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;margin:2px 0}#advBody .rem strong{font-size:26px;font-weight:800;color:#fff;white-space:nowrap}#advBody .rem span{font-size:12.5px;color:#9fd8b4}
 #advBody .ac{border-top:1px solid #1f5a3b;padding:8px 0}#advBody .ac b{font-size:15px}#advBody .k{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#9fd8b4}
 #advBody .lim{color:#ffd58a;font-size:12px;margin-top:4px}
@@ -251,12 +252,12 @@ var profileMsg='';
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}})();
 function getProfile(){try{var p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');return p&&p.schema===PROFILE_SCHEMA?p:null}catch(e){return null}}
 /* profile -> advisor settings. Course rules are the platform defaults; no course- or club-specific hole strategy is carried. */
-var ADV_RULES={reach_tolerance_yd:5,tee_radius_yd:8,corridor_yd:40,hazard_lookahead_yd:30,water_short_margin_yd:10,water_carry_margin_yd:15,layup_buffer_yd:10,full_leave_max_yd:120,full_leave_tolerance_yd:5,alt_max_shorter_yd:25};
+var ADV_RULES={reach_tolerance_yd:5,tee_radius_yd:8,corridor_yd:40,hazard_lookahead_yd:30,water_short_margin_yd:10,water_carry_margin_yd:15,layup_buffer_yd:10,full_leave_max_yd:120,full_leave_tolerance_yd:5,alt_max_shorter_yd:25,layup_max_leave_yd:60};
 function advisorConfig(p){if(!p)return null;var pr=p.preferences||{},sg=pr.short_game||null;
   return {version:1,holes:C.flyover_holes,distances_confirmed_as:p.distances_are||'typical playing yards',
     clubs:p.clubs.map(function(c){return {name:c.name,quarter:c.quarter,half:c.half,three_quarter:c.three_quarter,controlled:c.controlled,full:c.full,tee_only:!!c.tee_only}}),
     preferences:{more_reliable:(pr.reliable_swaps||[]).map(function(x){return {instead_of:x.instead_of,use:x.use,swing:'full',off_tee_favoured:/tee/i.test(x.when||''),note:'Your preference: '+x.use+' over '+x.instead_of}}),
-      balance:pr.balance||'',auto_driver_on_par4:false,auto_closest_club:false,
+      favoured:pr.favoured_clubs||[],balance:pr.balance||'',auto_driver_on_par4:false,auto_closest_club:false,
       short_game:sg&&sg.below_yd?{below_yd:sg.below_yd,tight_lie_club:sg.tight_lie_club,tight_lie_avoid:sg.tight_lie_avoid||[],prefer_partial_over_full:!!sg.prefer_partial_over_full}:null},
     hole_strategy:{},rules:ADV_RULES}}
 var ADVS=store.get('advisor')||{};if(typeof ADVS.on!=='boolean')ADVS.on=true;function saveAdvs(){store.set('advisor',ADVS)}
@@ -277,7 +278,7 @@ function renderAdvisor(n,hd,r){
       spread=c.remLo===c.remHi?'':c.overHi&&c.shortLo?'range: from '+c.remLo+' yd short to '+c.remHi+' yd past':c.overHi?'range: '+c.remLo+'–'+c.remHi+' yd past':lo===hi?'':'range: '+lo+'–'+hi+' yd left';
     return '<div class="rem"><strong>'+main+'</strong><span>'+(spread?spread+' · ':'')+'estimate</span></div>'}
   function card(c,label){return '<div class="ac"><div class="k">'+label+'</div><b>'+escH(c.club)+' · '+escH(PAdvisor.SWING_TXT[c.swing]||c.swing)+'</b> — typical '+escH(c.range)+remTxt(c)+escH(c.note||'')+(c.risks&&c.risks.length?'<br>⚠ '+escH(c.risks.join(' · ')):'')+'</div>'}
-  var tgt='<div class="k" style="padding-top:6px">TO GREEN CENTRE '+r.center+' YD</div>';
+  var tgt='<button class="advx" aria-label="Close club advice">×</button><div class="k" style="padding-top:6px">TO GREEN CENTRE '+r.center+' YD</div>';
   $('advCell2').hidden=false;
   if(a.mode==='green'){$('advL1').textContent=/putt/i.test(a.message)?'ON THE GREEN':'SHORT';$('advC1').textContent=/putt/i.test(a.message)?'Putt':'Inside '+a.message.match(/\d+/)[0]+' yd';$('advCell2').hidden=true;
     $('advBody').innerHTML=tgt+'<div class="ac">'+escH(a.message)+'</div>';return}
@@ -288,6 +289,7 @@ function renderAdvisor(n,hd,r){
   $('advBody').innerHTML=tgt+card(a.attack,'ATTACK'+st('attack'))+card(a.smart,'PLAY SMART'+st('smart'))+'<div class="lim">'+lim+(a.basis==='hazard-checked'?'':' Advice is distance-based.')+'</div>';
 }
 $('advBar').onclick=function(){S.advOpen=!S.advOpen;render()};
+$('advBody').addEventListener('click',function(e){if(e.target.closest('.advx')){S.advOpen=false;render()}});   // v0.4.2: × closes; nothing else changes
 // ---------- toast
 var toastT;function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},2600)}
 

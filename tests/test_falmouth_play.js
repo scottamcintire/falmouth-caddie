@@ -229,6 +229,10 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
   ok('expanded: full club and swing, typical range, target distance, reasons, limits (not carry, hazards unverified)',exA.open&&exA.aria==='true'&&/TO GREEN CENTRE \d+ YD/.test(exA.txt)&&/typical/.test(exA.txt)&&/not confirmed carry/.test(exA.txt)&&/(not verified|incomplete)/.test(exA.txt)&&!/safe(?! —)/i.test(exA.txt.replace('never treat a shot as safe','')),{open:exA.open,aria:exA.aria,t:exA.txt.slice(0,60)});
   await pg.click('#advBar');await pg.waitForTimeout(100);
   const col=await pg.evaluate(()=>document.getElementById('advBody').hidden);ok('tap again collapses',col);
+  await pg.click('#advBar');await pg.waitForTimeout(100);
+  const xb=await pg.evaluate(()=>{const P=window.__play,x=document.querySelector('#advBody .advx'),r=x.getBoundingClientRect(),bd=document.getElementById('advBody').getBoundingClientRect(),me=P.S.me.slice(),c1=document.getElementById('advC1').textContent;
+    x.click();return {vis:r.width>=40&&r.height>=40&&r.right>bd.right-60&&r.top<bd.top+60,closed:document.getElementById('advBody').hidden,same:P.S.me[0]===me[0]&&P.S.me[1]===me[1]&&document.getElementById('advC1').textContent===c1}});
+  ok('× close button (upper right, 44 px) collapses without changing position or recommendation',xb.vis&&xb.closed&&xb.same,xb);
   const hc=await pg.evaluate(()=>{const P=window.__play,S=P.S;document.getElementById('advBar').click();const before=!document.getElementById('advBody').hidden;P.goHole(8,true);P.goHole(9,true);S.me=P.course.alongFromGreen(9,140);P.render();return {before,after:document.getElementById('advBody').hidden}});
   ok('changing holes collapses the advisor',hc.before&&hc.after,hc);
   // short game and preference logic through the advisor itself, at exact centre yardages on Hole 9
@@ -246,6 +250,21 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
   if(OWN){ok('OWNER: 70 yd → ¾ 48° (not full 56°)',/^48° three_quarter$/.test(logic.own70.t)&&/^48° three_quarter$/.test(logic.own70.r),logic.own70);
     ok('OWNER: 80 yd → controlled 52°',logic.own80.t==='52° controlled'&&logic.own80.r==='52° controlled',logic.own80);
     ok('OWNER: never 56° from a tight lie (10–85 yd)',logic.ownTL.every(t=>!/^56°/.test(t)),logic.ownTL)}
+  // ---- v0.4.2 ATTACK vs PLAY SMART: a preferred-club lay-up short of a front hazard (fictional profile; owner checks below)
+  const SYN2=Object.assign({},SYN,{clubs:[{name:'Driver',full:[220,230],tee_only:true},{name:'5-Hybrid',full:[190,200]},{name:'7-Hybrid',full:[160,170]},{name:'6-Iron',full:150},{name:'7-Iron',full:140},{name:'8-Iron',full:130},{name:'9-Iron',full:120},{name:'X1°',three_quarter:[65,75],full:100},{name:'X2°',controlled:80,full:90}],
+    preferences:{favoured_clubs:['8-Iron'],reliable_swaps:[{instead_of:'Driver',use:'5-Hybrid',when:'off the tee'}],short_game:{below_yd:90,tight_lie_club:'X2°',prefer_partial_over_full:true}}});
+  const ps=await pg.evaluate(([SYN2,SYN,OWN])=>{const P=window.__play,hd=P.HD[9],h=hd.hole,at=y=>{let best=null,bd=1e9;for(let k=Math.max(1,y-30);k<=y+30;k+=0.1){const q=P.course.alongFromGreen(9,k),r=q&&P.course.readout(9,q,'sim',null,null);if(r&&r.onCourse&&Math.abs(r.center-y)<bd){bd=Math.abs(r.center-y);best=q}}return best};
+    const run=(prof,y)=>{const ll=y==='tee'?hd.tees[0].ll:at(y),r=P.course.readout(9,ll,'sim',null,null),me=h.frame.toUV(ll[0],ll[1]);const a=PAdvisor.recommend({hole:h,me,targetUV:h.centerUV,targetYd:r.center,targetKind:'centre',centreYd:r.center,par:4,teeUVs:hd.tees.map(t=>t.uv),cfg:P.advisorConfig(prof),posText:PFly.posText,strategy:null});
+      return a.mode==='short'?{mode:'short'}:{D:r.center,a:a.attack.club,s:a.smart.club,kind:a.kind,rem:a.smart.remaining,note:a.smart.note}};
+    const o={s163:run(SYN2,163),s130:run(SYN2,130),s140:run(SYN2,140),tee:run(SYN2,'tee'),s230:run(SYN2,230),noPref163:run(SYN,163)};
+    if(OWN){o.o163=run(OWN,163);o.o130=run(OWN,130)}return o},[SYN2,SYN,OWN]);
+  ok('163 yd: ATTACK 7-Hybrid, PLAY SMART preferred 8-Iron lay-up leaving ≈33 yd; tight margin, never "safe"',ps.s163.a==='7-Hybrid'&&ps.s163.s==='8-Iron'&&ps.s163.kind==='layup-front'&&Math.abs(ps.s163.rem-33)<=1&&/tight margin/.test(ps.s163.note)&&/not a guarantee/.test(ps.s163.note)&&!/\bsafe\b/i.test(ps.s163.note),ps.s163);
+  ok('no forced alternative when the preferred club cannot lay up short (130 and 140 yd: same club)',ps.s130.kind==='same'&&ps.s130.s===ps.s130.a&&ps.s140.kind!=='layup-front',[ps.s130,ps.s140]);
+  ok('long tee shot unchanged: Driver vs the preferred 5-Hybrid',ps.tee.a==='Driver'&&ps.tee.s==='5-Hybrid'&&ps.tee.kind==='pref-tee',ps.tee);
+  ok('out of reach (230 yd): lay-up leaving a full swing, unchanged',ps.s230.kind==='leave',ps.s230);
+  ok('without a preferred club that fits, PLAY SMART is not a front lay-up with an arbitrary club',ps.noPref163.kind!=='layup-front'||['5-Hybrid'].indexOf(ps.noPref163.s)>=0,ps.noPref163);
+  if(OWN){ok('OWNER: 163 yd → ATTACK 7-Hybrid | PLAY SMART 8-Iron (≈33 left, tight margin)',ps.o163.a==='7-Hybrid'&&ps.o163.s==='8-Iron'&&Math.abs(ps.o163.rem-33)<=1,ps.o163);
+    ok('OWNER: 130 yd → 8-Iron with no forced alternative',ps.o130.a==='8-Iron'&&ps.o130.kind==='same',ps.o130)}
   const ab=await pg.evaluate(()=>{const P=window.__play,S=P.S,g=id=>document.getElementById(id),at=y=>{let best=null,bd=1e9;for(let k=Math.max(1,y-15);k<=y+15;k+=0.1){const q=P.course.alongFromGreen(9,k),r=q&&P.course.readout(9,q,'sim',null,null);if(r&&r.onCourse&&Math.abs(r.center-y)<bd){bd=Math.abs(r.center-y);best=q}}return best};
     S.me=at(80);P.render();return {l1:g('advL1').textContent,l2:g('advL2').textContent,c1:g('advC1').textContent,c2:g('advC2').textContent}});
   ok('short game bar: TIGHT LIE | ROUGH with swing abbreviations (Ctrl)',ab.l1==='TIGHT LIE'&&ab.l2==='ROUGH'&&/ · Ctrl$/.test(ab.c1)&&/ · Ctrl$/.test(ab.c2),ab);

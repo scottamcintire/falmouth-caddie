@@ -105,3 +105,11 @@ Stop for owner approval of Hole 9 before Holes 1–8 and 10–18 (the Overpass q
 - **Remaining yardage:** measured from the projected landing point along the playing line (dogleg-aware), not by subtraction.
 - **Unchanged:** the recommendation choices.
 - **Tests:** release test 186/186 public (189 with the owner's profile). Rollback: v0.4.0 `7a26434`.
+
+## v0.4.2-hole09 — 30 Nov 2026 (advisor refinements)
+
+- **Close control:** a × button (44 px) in the upper right of the expanded advisor. The bottom chevron stays.
+- **ATTACK vs PLAY SMART:** when the green is reachable but guarded on the line by a front hazard, PLAY SMART is a lay-up with one of the golfer's preferred clubs (profile: favoured clubs plus "more reliable" swap clubs). It must end short of the hazard's near edge and leave at most 60 yd. The margin is shown ("tight" under 10 yd), and ATTACK shows how much the short end of its range clears the hazard's carry. Nothing is called safe.
+  - At 163 yd: 7H vs 8I, about 33 left, 7 yd short of the bunker.
+  - No preferred club fits: no forced alternative.
+- **Tests:** release test 192/192 public (197 with the owner's profile). Rollback: v0.4.1 `d33d53b`.

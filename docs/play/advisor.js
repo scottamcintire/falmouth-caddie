@@ -135,6 +135,28 @@
       var clean = ev.filter(function (e) { return e !== attack && !e.lr.length && D - e.mid <= R.alt_max_shorter_yd && e.mid <= D + R.reach_tolerance_yd; });
       if (clean.length) { smart = closest(clean, D); kind = 'avoid'; why = 'No mapped hazard in range'; }
     }
+    // 3b. (platform v0.4.2) Reachable green guarded on the line by a front hazard (water across, or green-front bunker):
+    // offer a genuine lay-up with one of the golfer's PREFERRED clubs (profile: favoured clubs + 'more reliable' swap
+    // clubs) that ends short of the hazard's near edge and leaves at most layup_max_leave_yd. Ranking: a buffer of at
+    // least layup_buffer_yd first, then the longest. The margin is reported (tight if under the buffer). Never 'safe';
+    // no dispersion or carry assumed. No preferred club fits -> no forced alternative.
+    if (!smart && reach) {
+      var fh = haz.filter(function (h) { return h.reach < D && ((h.cls === 'water' && h.position === 'across') || /^green-front/.test(h.position || '')); })
+                  .sort(function (x, y) { return x.reach - y.reach; })[0];
+      if (fh) {
+        var pref = (cfg.preferences.favoured || []).concat(prefs.map(function (q) { return q.use; })), fr = Math.round(fh.reach);
+        var maxLeave = R.layup_max_leave_yd != null ? R.layup_max_leave_yd : 60;
+        var lu = ev.filter(function (e) { return e.club !== attack.club && pref.indexOf(e.club) >= 0 && e.hi < fr && !e.lr.length && e.remaining <= maxLeave; });
+        if (lu.length) {
+          var m = function (e) { return fr - e.hi; };
+          smart = lu.slice().sort(function (x, y) { return (m(y) >= R.layup_buffer_yd) - (m(x) >= R.layup_buffer_yd) || y.mid - x.mid; })[0];
+          kind = 'layup-front'; var mg = m(smart), nm = fh.cls === 'water' ? 'the pond' : 'the front bunker';
+          why = 'Your preferred club, laying up short of ' + nm + ' (starts ' + fr + ', carry ' + Math.round(fh.carry) + '): ends ~' + mg + ' yd short' +
+                (mg < R.layup_buffer_yd ? ' — tight margin' : '') + ' · not a guarantee';
+          var fc = Math.round(fh.carry); if (!teeNote && !attack.lr.length && attack.lo > fc) teeNote = 'Must fly ' + nm + ' (carry ' + fc + '): short end of range clears it by ~' + (attack.lo - fc) + ' yd · not a guarantee';
+        }
+      }
+    }
     // 4. Attack goes at today's pin: play to the centre of the green instead
     if (!smart && a.targetKind === 'flag' && a.centreYd != null) {
       var cc = closest(ev, a.centreYd);
