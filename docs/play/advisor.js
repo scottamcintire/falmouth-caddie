@@ -54,7 +54,8 @@
         else if (h.cls === 'water' && o.hi < h.reach && h.reach - o.hi < R.water_short_margin_yd) risks.push({ id: h.id, cls: h.cls, kind: 'short', line: true, text: 'Ends ≤' + Math.ceil(h.reach - o.hi) + ' yd short of pond' });
       });
       risks.sort(function (x, y) { return (y.line ? 1 : 0) - (x.line ? 1 : 0); });
-      return Object.assign({}, o, { remaining: Math.round(rem), past: o.mid > D + 0.5, risks: risks, lr: risks.filter(function (r) { return r.line; }), range: rangeTxt(o) });
+      var remAt = function (y) { return Math.round(dist(along(route, y * YD), a.targetUV) / YD); };   // platform v0.4.1: from the projected landing point on the route (dogleg-aware); estimates, not outcomes
+      return Object.assign({}, o, { remaining: Math.round(rem), remLo: remAt(o.lo), remHi: remAt(o.hi), overHi: o.hi > D + 0.5, shortLo: o.lo < D - 0.5, past: o.mid > D + 0.5, risks: risks, lr: risks.filter(function (r) { return r.line; }), range: rangeTxt(o) });
     }
     var ev = all.filter(function (o) { return !o.teeOnly || onTee; }).map(evalShot);
     var SG = cfg.preferences.short_game;
@@ -73,7 +74,7 @@
       var tShort = String(tlName).replace(' Wedge', '');
       var tNote = (tlOwn.length ? 'Your ' + tShort + ' from tight lies' : tight.club === tlName ? 'Your ' + tShort + ', nearest swing (' + (D < tight.lo ? 'a bit softer' : 'a bit firmer') + ')' : 'No ' + tShort + ' swing fits: closest club') + why34(tight, tlOwn.length ? tlOwn : evT) + hz(tight);
       var rNote = (rough === tight ? 'Same as tight lie' : 'Closest club and swing' + why34(rough, ev)) + hz(rough);
-      function sc(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note }; }
+      function sc(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, remLo: e.remLo, remHi: e.remHi, overHi: e.overHi, shortLo: e.shortLo, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note }; }
       return Object.assign(base, { mode: 'short', tight: sc(tight, tNote), rough: sc(rough, rNote) });
     }
     var maxHi = Math.max.apply(null, ev.map(function (e) { return e.hi; })), reach = D <= maxHi + R.reach_tolerance_yd;
@@ -150,7 +151,7 @@
     var same = !smart;
     if (same) { smart = attack; kind = 'same'; why = 'Same as Attack: no better option in the data'; }
     var star = same || stratGo ? 'attack' : (kind === 'pref-tee' || kind === 'strategy' || (attack.lr.length && !smart.lr.length)) ? 'smart' : 'attack';
-    function card(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note }; }
+    function card(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, remLo: e.remLo, remHi: e.remHi, overHi: e.overHi, shortLo: e.shortLo, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note }; }
     return Object.assign(base, { mode: reach ? 'reach' : 'advance', same: same, kind: kind, star: star, strategy: st ? (stratGo ? 'go' : kind === 'strategy' ? 'lay up' : 'n/a') : null,
       attack: card(attack, teeNote || (stratGo ? 'Your rule: go for it from ' + st.go_for_green_within_yd + ' or closer' + (attack.risks.length ? ' · ' : '') : '') + (attack.risks.length ? attack.risks[0].text : stratGo ? '' : 'No mapped hazard in range')),
       smart: card(smart, why) });

@@ -203,13 +203,30 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
   ok('privacy: no golfer profile data in the published app files',!pub.clubs&&!pub.aicp,pub);
   const a1=await pg.evaluate(()=>{const P=window.__play,S=P.S;P.enterSim();S.me=P.course.alongFromGreen(9,300);P.render();
     const g=id=>document.getElementById(id),b=g('advBar').getBoundingClientRect(),st=g('stage').getBoundingClientRect();
-    const o={shown:!g('adv').hidden,collapsed:g('advBody').hidden,l1:g('advL1').textContent,l2:g('advL2').textContent,c1:g('advC1').textContent,c2:g('advC2').textContent,h:Math.round(b.height),below:Math.abs(b.top-st.bottom)<2,sw:document.documentElement.scrollWidth<=innerWidth};
+    const o={shown:!g('adv').hidden,collapsed:g('advBody').hidden,l1:g('advL1').textContent,l2:g('advL2').textContent,c1:g('advC1').textContent,c2:g('advC2').textContent,h:Math.round(b.height),below:b.bottom<=innerHeight+0.5&&b.top>=st.top,sw:document.documentElement.scrollWidth<=innerWidth};
     S.me=P.course.alongFromGreen(9,140);P.render();o.c1b=g('advC1').textContent;o.l1b=g('advL1').textContent;o.collapsed2=g('advBody').hidden;return o});
-  ok('advisor bar: shown collapsed directly below the image, 44–56 px, two labelled clubs, no sideways scroll',a1.shown&&a1.collapsed&&/ATTACK/.test(a1.l1)&&/PLAY SMART/.test(a1.l2)&&a1.c1.length>0&&a1.c2.length>0&&a1.h>=44&&a1.h<=56&&a1.below&&a1.sw,a1);
+  ok('advisor bar: shown collapsed, anchored on screen over the image bottom, 44–56 px, two labelled clubs, no sideways scroll',a1.shown&&a1.collapsed&&/ATTACK/.test(a1.l1)&&/PLAY SMART/.test(a1.l2)&&a1.c1.length>0&&a1.c2.length>0&&a1.h>=44&&a1.h<=56&&a1.below&&a1.sw,a1);
   ok('advisor keeps updating while collapsed (300 → 140 yd)',a1.collapsed2&&a1.c1b!==a1.c1,a1);
+  // v0.4.1 remaining distance: from the projected landing point along the route (dogleg-aware); straight-line case = simple subtraction
+  const rd=await pg.evaluate(()=>{const P=window.__play,hd=P.HD[9],h=hd.hole,YD=0.9144,
+      at=y=>{let best=null,bd=1e9;for(let k=Math.max(1,y-30);k<=y+30;k+=0.1){const q=P.course.alongFromGreen(9,k),r=q&&P.course.readout(9,q,'sim',null,null);if(r&&r.onCourse&&Math.abs(r.center-y)<bd){bd=Math.abs(r.center-y);best=q}}return best};
+    const one=(club,range,y)=>{const ll=y==='tee'?hd.tees[0].ll:at(y),r=P.course.readout(9,ll,'sim',null,null),me=h.frame.toUV(ll[0],ll[1]);
+      const prof={schema:'ai-caddie-platform/golfer-profile@1',clubs:[Object.assign({name:club},range)],preferences:{}};
+      const a=PAdvisor.recommend({hole:h,me,targetUV:h.centerUV,targetYd:r.center,targetKind:'centre',centreYd:r.center,par:4,teeUVs:[],cfg:P.advisorConfig(prof),posText:PFly.posText,strategy:null});
+      const route=h.route(me);route[route.length-1]=h.centerUV;let m=(Array.isArray(range.full)?(range.full[0]+range.full[1])/2:range.full)*YD,land=route[0];
+      for(let i=0;i<route.length-1;i++){const d=Math.hypot(route[i+1][0]-route[i][0],route[i+1][1]-route[i][1]);if(m<=d||i===route.length-2){const f=d?m/d:0;land=[route[i][0]+f*(route[i+1][0]-route[i][0]),route[i][1]+f*(route[i+1][1]-route[i][1])];break}m-=d}
+      const indep=Math.round(Math.hypot(land[0]-h.centerUV[0],land[1]-h.centerUV[1])/YD);
+      return {D:r.center,rem:a.attack.remaining,lo:a.attack.remLo,hi:a.attack.remHi,past:a.attack.past,over:a.attack.overHi,short:a.attack.shortLo,indep,simple:Math.round(r.center-(Array.isArray(range.full)?(range.full[0]+range.full[1])/2:range.full)),bends:route.length}};
+    return {i8:one('8-Iron',{full:130},166),dr:one('Driver',{full:[220,230]},'tee'),over:one('9-Iron',{full:[115,125]},120)}});
+  ok('remaining: 166 yd with a 130 yd 8-Iron leaves ≈36 yd (straight final line)',Math.abs(rd.i8.rem-36)<=1&&rd.i8.rem===rd.i8.indep&&!rd.i8.past,rd.i8);
+  ok('remaining from the tee follows the dogleg (projected landing point, not simple subtraction)',rd.dr.rem===rd.dr.indep&&rd.dr.bends>2&&rd.dr.rem!==rd.dr.simple,rd.dr);
+  ok('remaining range and overshoot: 115–125 yd club from 120 yd spans short to past',rd.over.short&&rd.over.over&&rd.over.lo>0&&rd.over.hi>0,rd.over);
   await pg.click('#advBar');await pg.waitForTimeout(150);
+  const exB=await pg.evaluate(()=>{const g=id=>document.getElementById(id),b=g('advBar').getBoundingClientRect(),bd=g('advBody').getBoundingClientRect(),rem=[...document.querySelectorAll('#advBody .rem strong')].map(e=>({t:e.textContent,fs:parseFloat(getComputedStyle(e).fontSize)}));
+    return {open:!g('advBody').hidden&&bd.height>40,bodyAbove:bd.bottom<=b.top+1,barOn:b.bottom<=innerHeight+0.5,rem,est:/estimate/.test(g('advBody').innerText)}});
+  ok('expanded: opens upward above the anchored bar; prominent remaining yardage (large), marked as estimate',exB.open&&exB.bodyAbove&&exB.barOn&&exB.rem.length>=2&&exB.rem.every(r=>/^≈/.test(r.t)&&r.fs>=24)&&exB.est,exB);
   const exA=await pg.evaluate(()=>{const g=id=>document.getElementById(id);return {open:!g('advBody').hidden,txt:g('advBody').innerText,aria:g('advBar').getAttribute('aria-expanded')}});
-  ok('expanded: full club and swing, typical range, target distance, reasons, limits (not carry, hazards unverified)',exA.open&&exA.aria==='true'&&/TO GREEN CENTRE \d+ YD/.test(exA.txt)&&/typical/.test(exA.txt)&&/not confirmed carry/.test(exA.txt)&&/(not verified|incomplete)/.test(exA.txt)&&!/safe(?! —)/i.test(exA.txt.replace('never treat a shot as safe','')),exA.txt.slice(0,400));
+  ok('expanded: full club and swing, typical range, target distance, reasons, limits (not carry, hazards unverified)',exA.open&&exA.aria==='true'&&/TO GREEN CENTRE \d+ YD/.test(exA.txt)&&/typical/.test(exA.txt)&&/not confirmed carry/.test(exA.txt)&&/(not verified|incomplete)/.test(exA.txt)&&!/safe(?! —)/i.test(exA.txt.replace('never treat a shot as safe','')),{open:exA.open,aria:exA.aria,t:exA.txt.slice(0,60)});
   await pg.click('#advBar');await pg.waitForTimeout(100);
   const col=await pg.evaluate(()=>document.getElementById('advBody').hidden);ok('tap again collapses',col);
   const hc=await pg.evaluate(()=>{const P=window.__play,S=P.S;document.getElementById('advBar').click();const before=!document.getElementById('advBody').hidden;P.goHole(8,true);P.goHole(9,true);S.me=P.course.alongFromGreen(9,140);P.render();return {before,after:document.getElementById('advBody').hidden}});
@@ -255,6 +272,19 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
     const sc2=await p2.evaluate(()=>{window.scrollTo(0,4000);const r=document.getElementById('viewBtn').getBoundingClientRect(),y=document.getElementById('yC').getBoundingClientRect();return {scrolled:scrollY,navTop:Math.round(r.top),navBottom:Math.round(r.bottom),yardTop:Math.round(y.top)}});
     await p2.evaluate(()=>window.scrollTo(0,0));
     ok(dn+': navigation row and yardages stay on screen when the page is scrolled',sc2.scrolled>0&&sc2.navTop>=0&&sc2.navBottom<=260&&sc2.yardTop>=0,sc2);
+    if(dn==='iPhone SE'||dn==='iPhone 13'||dn==='iPhone 15 Pro Max'){
+      await p2.evaluate(p=>localStorage.setItem('aic_profile_v1',p),JSON.stringify(SYN));await p2.reload();await p2.waitForTimeout(700);
+      const vis=await p2.evaluate(()=>{const P=window.__play,S=P.S,out=[],at=y=>{let best=null,bd=1e9;for(let k=Math.max(1,y-30);k<=y+30;k+=0.2){const q=P.course.alongFromGreen(9,k),r=q&&P.course.readout(9,q,'sim',null,null);if(r&&r.onCourse&&Math.abs(r.center-y)<bd){bd=Math.abs(r.center-y);best=q}}return best};
+        P.enterSim();for(const y of [300,166,100,50]){S.me=at(y);P.render();window.scrollTo(0,0);const a=document.getElementById('adv'),b=document.getElementById('advBar').getBoundingClientRect(),top=document.querySelector('.top').getBoundingClientRect();
+          out.push({y,view:S.vstate,shown:!a.hidden,top:Math.round(b.top),bottom:Math.round(b.bottom),vh:innerHeight,ok:!a.hidden&&b.top>=top.bottom&&b.bottom<=innerHeight+0.5})}
+        P.cycleView();while(S.vstate!=='green')P.cycleView();P.render();const g=document.getElementById('adv');const onGreen=!g.offsetParent;P.setTab('score');const onScore=!document.getElementById('adv').offsetParent;P.setTab('fly');
+        const app=out.filter(o=>o.view==='approach');let cover=true;if(app.length){S.me=at(50);P.render();const hd=P.HD[9],v=hd.views[S.view],st=document.getElementById('stage').getBoundingClientRect(),bx=S.box||{x:0,y:0,w:v.width,h:v.height},
+          pr=uv=>{const p=v.V.project(uv[0],uv[1]);return st.top+(p[1]-bx.y)/bx.h*st.height},barTop=document.getElementById('advBar').getBoundingClientRect().top;
+          cover=pr(hd.hole.frame.toUV(S.me[0],S.me[1]))<barTop&&pr(hd.hole.centerUV)<barTop}
+        return {out,onGreen,onScore,cover}});
+      ok(dn+': advisor bar on screen without scrolling at 300, 166, 100 and 50 yd; hidden on Green and Score',vis.out.every(o=>o.ok)&&vis.onGreen&&vis.onScore,vis);
+      ok(dn+': at 50 yd the golfer and the green are not under the advisor bar',vis.cover,vis.cover);
+      await p2.evaluate(()=>{localStorage.removeItem('aic_profile_v1');window.scrollTo(0,0)});await p2.reload();await p2.waitForTimeout(500)}
     ok(dn+': nav in one row, nav, round, menu and score targets at least 44 px, no sideways scroll',L.oneRow&&L.navH>=44&&L.sw<=L.vw,L);
     await p2.screenshot({path:path.join(SHOTS,'07_'+dn.replace(/ /g,'_')+'.png')});await c2.close()}
   fs.writeFileSync(path.join(SHOTS,'test_result.json'),JSON.stringify(R,null,1));

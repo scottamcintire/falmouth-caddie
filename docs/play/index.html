@@ -108,7 +108,7 @@ main{min-height:calc(100svh - 260px)}
 .toast.show{opacity:1}
 [hidden]{display:none!important}
 /* v0.4.0 compact Shot Advisor bar (platform component; proposed for Pocasset later) */
-#adv{background:#123a26;border-top:1px solid #1f5a3b;border-bottom:1px solid #1f5a3b}
+#adv{position:sticky;bottom:0;z-index:4;background:#123a26;border-top:1px solid #2f7a52;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgba(0,0,0,.35)}   /* v0.4.1: anchored to the bottom of the screen */
 .advbar{display:grid;grid-template-columns:30px 1fr 1px 1fr 22px;align-items:center;gap:8px;width:100%;min-height:52px;padding:4px 10px;background:none;border:0;color:#fff;text-align:left}
 .advbar svg{width:24px;height:30px}
 .advc{display:flex;flex-direction:column;line-height:1.1;min-width:0}
@@ -116,7 +116,8 @@ main{min-height:calc(100svh - 260px)}
 .advc b{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .advdiv{width:1px;height:32px;background:#2f7a52}
 .advchev{font-size:16px;color:#9fd8b4;text-align:center}
-#advBody{padding:2px 12px 10px;font-size:13.5px;line-height:1.4;color:#e4f3ea}
+#advBody{padding:4px 12px 6px;font-size:13.5px;line-height:1.4;color:#e4f3ea;max-height:min(58vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#advBody .rem{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;margin:2px 0}#advBody .rem strong{font-size:26px;font-weight:800;color:#fff;white-space:nowrap}#advBody .rem span{font-size:12.5px;color:#9fd8b4}
 #advBody .ac{border-top:1px solid #1f5a3b;padding:8px 0}#advBody .ac b{font-size:15px}#advBody .k{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#9fd8b4}
 #advBody .lim{color:#ffd58a;font-size:12px;margin-top:4px}
 </style>
@@ -141,7 +142,7 @@ main{min-height:calc(100svh - 260px)}
   <section id="pFly">
     <div id="flyWrap">
       <div class="stage" id="stage"><img id="img" alt="Hole flyover"><svg id="ov" viewBox="0 0 1170 1800"></svg></div>
-      <div id="adv" hidden><button class="advbar" id="advBar" aria-expanded="false" aria-label="Club advice"><svg viewBox="0 0 24 30" aria-hidden="true"><circle cx="13" cy="4" r="3" fill="#cfeedd"/><path d="M12 8l-3 9 4 2-2 10M12 8l4 6 4 1M10 13l-5 3M13 19l4 10" stroke="#cfeedd" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 15l2 13" stroke="#9fd8b4" stroke-width="1.4"/></svg><span class="advc"><small id="advL1">ATTACK</small><b id="advC1">—</b></span><span class="advdiv"></span><span class="advc" id="advCell2"><small id="advL2">PLAY SMART</small><b id="advC2">—</b></span><span class="advchev" id="advChev">▾</span></button><div id="advBody" hidden></div></div>
+      <div id="adv" hidden><div id="advBody" hidden></div><button class="advbar" id="advBar" aria-expanded="false" aria-label="Club advice"><svg viewBox="0 0 24 30" aria-hidden="true"><circle cx="13" cy="4" r="3" fill="#cfeedd"/><path d="M12 8l-3 9 4 2-2 10M12 8l4 6 4 1M10 13l-5 3M13 19l4 10" stroke="#cfeedd" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 15l2 13" stroke="#9fd8b4" stroke-width="1.4"/></svg><span class="advc"><small id="advL1">ATTACK</small><b id="advC1">—</b></span><span class="advdiv"></span><span class="advc" id="advCell2"><small id="advL2">PLAY SMART</small><b id="advC2">—</b></span><span class="advchev" id="advChev">▴</span></button></div>
     </div>
     <div class="nofly" id="noFly" hidden></div>
     <div class="panel">
@@ -268,9 +269,14 @@ function renderAdvisor(n,hd,r){
   el.hidden=!ok;S.adv=null;if(!ok)return;
   var me=meUV(hd),a=PAdvisor.recommend({hole:hd.hole,me:me,targetUV:hd.hole.centerUV,targetYd:r.center,targetKind:'centre',centreYd:r.center,par:PARS[n-1],
     teeUVs:hd.tees.map(function(t){return t.uv}),cfg:cfg,posText:PFly.posText,strategy:null});
-  S.adv=a;$('advBar').setAttribute('aria-expanded',String(S.advOpen));$('advChev').textContent=S.advOpen?'▴':'▾';$('advBody').hidden=!S.advOpen;
-  var lim='Typical playing yards, not confirmed carry. '+(a.hazardCount?'Hazards on this hole are not verified — never treat a shot as safe.':'No mapped hazard in range; the hazard map for this hole is incomplete.');
-  function card(c,label){return '<div class="ac"><div class="k">'+label+'</div><b>'+escH(c.club)+' · '+escH(PAdvisor.SWING_TXT[c.swing]||c.swing)+'</b> — typical '+escH(c.range)+(c.past?' · ~'+c.remaining+' yd past the centre':c.remaining<3?' · at the centre':' · leaves ~'+c.remaining+' yd')+'<br>'+escH(c.note||'')+(c.risks&&c.risks.length?'<br>⚠ '+escH(c.risks.join(' · ')):'')+'</div>'}
+  S.adv=a;$('advBar').setAttribute('aria-expanded',String(S.advOpen));$('advChev').textContent=S.advOpen?'▾':'▴';$('advBody').hidden=!S.advOpen;   // v0.4.1: the panel opens upward
+  var lim='Typical playing yards, not confirmed carry; remaining yards are estimates along the playing line. '+(a.hazardCount?'Hazards on this hole are not verified — never treat a shot as safe.':'No mapped hazard in range; the hazard map for this hole is incomplete.');
+  /* v0.4.1 remaining distance: from the projected landing point along the playing line (dogleg-aware), for the middle
+     of the club's typical range; the range ends give the spread. An estimate, never a promised outcome. */
+  function remTxt(c){var lo=Math.min(c.remLo,c.remHi),hi=Math.max(c.remLo,c.remHi),main=c.past?'≈'+c.remaining+' yd past':'≈'+c.remaining+' yd left',
+      spread=c.remLo===c.remHi?'':c.overHi&&c.shortLo?'range: from '+c.remLo+' yd short to '+c.remHi+' yd past':c.overHi?'range: '+c.remLo+'–'+c.remHi+' yd past':lo===hi?'':'range: '+lo+'–'+hi+' yd left';
+    return '<div class="rem"><strong>'+main+'</strong><span>'+(spread?spread+' · ':'')+'estimate</span></div>'}
+  function card(c,label){return '<div class="ac"><div class="k">'+label+'</div><b>'+escH(c.club)+' · '+escH(PAdvisor.SWING_TXT[c.swing]||c.swing)+'</b> — typical '+escH(c.range)+remTxt(c)+escH(c.note||'')+(c.risks&&c.risks.length?'<br>⚠ '+escH(c.risks.join(' · ')):'')+'</div>'}
   var tgt='<div class="k" style="padding-top:6px">TO GREEN CENTRE '+r.center+' YD</div>';
   $('advCell2').hidden=false;
   if(a.mode==='green'){$('advL1').textContent=/putt/i.test(a.message)?'ON THE GREEN':'SHORT';$('advC1').textContent=/putt/i.test(a.message)?'Putt':'Inside '+a.message.match(/\d+/)[0]+' yd';$('advCell2').hidden=true;

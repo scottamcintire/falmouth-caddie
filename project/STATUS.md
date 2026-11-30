@@ -97,3 +97,11 @@ Stop for owner approval of Hole 9 before Holes 1–8 and 10–18 (the Overpass q
 - **Bar:** a compact advisor bar (52 px) directly below the image, collapsed by default and updating live. Tap to expand for full club, swing, typical range, target and reasons, plus the limits (typical yards, not carry; hazards unverified). It collapses on hole change.
 - **Profile:** loaded only from a private one-time link (URL fragment). It is stored on the phone (`aic_profile_v1`) and removed from the address bar. No profile, or advice turned off in the ⋯ menu, means no bar. No personal data is in this repository.
 - **Tests:** release test 176/176 public (the owner-profile checks run privately). Rollback: v0.3.3 `8603016`.
+
+## v0.4.1-hole09 — 30 Nov 2026 (Shot Advisor refinement)
+
+- **Visibility fix:** in v0.4.0 the advisor bar sat below the image, which is taller than the screen, so it was off-screen. The bar (52 px) is now anchored to the bottom of the screen in Flyover and Approach, inside the safe area, and hidden on Green and Score.
+- **Panel:** tapping opens it upward. Each recommendation shows the full club, swing, typical range, a **large estimated remaining yardage** (with its range, and "short"/"past" where relevant), the reasons and the limits.
+- **Remaining yardage:** measured from the projected landing point along the playing line (dogleg-aware), not by subtraction.
+- **Unchanged:** the recommendation choices.
+- **Tests:** release test 186/186 public (189 with the owner's profile). Rollback: v0.4.0 `7a26434`.
