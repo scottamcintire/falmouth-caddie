@@ -83,3 +83,10 @@ Stop for owner approval of Hole 9 before Holes 1–8 and 10–18 (the Overpass q
   - The full-hole Flyover is in the ⋯ menu and stays until the view button is tapped.
   - The 200 yd one-time switch (live and simulation) is unchanged.
 - **Tests:** release test 161/161. Rollback: v0.3.1 `9aeaa9a`.
+
+## v0.3.3-hole09 — 30 Nov 2026 (BL-024: Approach switch from picture coverage)
+
+- **Measurement:** the existing Approach picture shows a golfer on the playing line only from about 104 yd in. Beyond that the dot is below the picture: at 134 yd it would be about 1.8 picture-heights below.
+- **Change:** the automatic switch is now set per hole from that coverage (5% margin, rounded down to 5 yd, capped at 200), which gives **100 yd** for Hole 9. An optional course value `approach_switch_yd` can override it. Live and simulation behave the same.
+- **Unchanged:** zoom formula, Approach ↔ Green inside 100 yd with the 110 yd release, Flyover from the menu, imagery, coordinates, scoring and GPS distances.
+- **Tests:** release test 162/162. Rollback: v0.3.2 `64596c3`.

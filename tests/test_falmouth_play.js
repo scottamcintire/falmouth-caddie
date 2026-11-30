@@ -64,20 +64,21 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
   ok('Hole 9 bunker listed when ahead and within 40 yd of the line',hz.some(h=>/Bunker/.test(h.table)),hz.map(h=>h.table));
   // Move Me: tap the picture in "move me" mode
   // ---- v0.3.0 live pill + one-time automatic Flyover -> Approach transition (live GPS only)
-  const live=await pg.evaluate(()=>{const P=window.__play,S=P.S,a=P.course.alongFromGreen(9,300),c=P.course.alongFromGreen(9,150),d=P.course.alongFromGreen(9,100),out={};
+  const live=await pg.evaluate(()=>{const P=window.__play,S=P.S,a=P.course.alongFromGreen(9,300),c=P.course.alongFromGreen(9,95),d=P.course.alongFromGreen(9,100),out={appYd:P.HD[9].appYd};
     P.fix(a[0],a[1],5);P.goHole(8,true);P.goHole(9,true);out.reset=S.vstate;
     P.fix(a[0],a[1],5);out.at300=S.vstate;out.pill=document.getElementById('roundBtn').textContent;out.pc=document.getElementById('roundBtn').className;
-    P.fix(c[0],c[1],5);out.at150=S.vstate;
+    P.fix(P.course.alongFromGreen(9,150)[0],P.course.alongFromGreen(9,150)[1],5);out.at150=S.vstate;P.fix(c[0],c[1],5);out.at95=S.vstate;
     P.fix(d[0],d[1],5);out.zoom100=S.zoom&&S.zoom.z;
     P.cycleView();out.tap=S.vstate;P.fix(a[0],a[1],5);P.fix(c[0],c[1],5);out.afterRecross=S.vstate;
-    P.fix(a[0],a[1],5);P.goHole(8,true);P.goHole(9,true);out.reset2=S.vstate;P.fix(a[0],a[1],5);P.cycleView();P.cycleView();P.cycleView();out.manualFly=S.vstate;P.fix(c[0],c[1],5);out.manualWins=S.vstate;
+    P.fix(a[0],a[1],5);P.goHole(8,true);P.goHole(9,true);out.reset2=S.vstate;P.fix(a[0],a[1],5);P.cycleView();P.cycleView();out.manualFly=S.vstate;P.fix(c[0],c[1],5);out.manualWins=S.vstate;
     P.fix(a[0],a[1],5);P.goHole(8,true);P.goHole(9,true);P.fix(c[0],c[1],5);out.once=S.vstate;P.fix(a[0],a[1],5);out.noBack=S.vstate;return out});
   ok('live fix: pill green with accuracy',/LIVE ±\d+ yd/.test(live.pill)&&/live/.test(live.pc),live);
-  ok('new hole opens on Flyover; stays Flyover beyond 200 yd',live.reset==='fly'&&live.at300==='fly'&&live.reset2==='fly',live);
-  ok('automatic transition once to Approach at the 200 yd threshold (live)',live.at150==='approach'&&live.once==='approach',live);
+  ok('Approach switch measured from the Approach picture: Hole 9 = 100 yd',live.appYd===100,live);
+  ok('new hole opens on Flyover; stays Flyover at 300 and 150 yd',live.reset==='fly'&&live.at300==='fly'&&live.at150==='fly'&&live.reset2==='fly',live);
+  ok('automatic transition once to Approach inside the switch (live, 95 yd)',live.at95==='approach'&&live.once==='approach',live);
   ok('progressive approach zoom still active inside Approach (100 yd)',live.zoom100>1,live);
   ok('never switches back to Flyover, never auto to Green, no repeat on re-crossing',live.noBack==='approach'&&live.tap==='green'&&live.afterRecross==='green',live);
-  ok('manual view choice wins for the rest of the hole',live.manualFly==='fly'&&live.manualWins==='fly',live);
+  ok('manual view choice wins for the rest of the hole (Green chosen at 300 yd stays at 95 yd)',live.manualFly==='green'&&live.manualWins==='green',live);
   // ---- v0.3.0 simulation: manual only, GPS off, controls only while active
   const hid=await pg.evaluate(()=>document.getElementById('simBox').hidden);ok('simulation controls hidden during live play',hid);
   await pg.click('#menuBtn');await pg.click('#menuList [data-m="sim"]');await pg.waitForTimeout(400);
@@ -105,11 +106,10 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
       out.push({name,c:+document.getElementById('yC').textContent||document.getElementById('yC').textContent,vstate:S.vstate,img:document.getElementById('img').getAttribute('src').replace(/.*\//,''),zoom:S.zoom?+S.zoom.z.toFixed(2):null,box:!!S.box,me:inB(m),green:inB(g)})}
     return out});
   const byN=n=>vz.find(o=>o.name===n);
-  ok('300 yd: Flyover, whole hole, no magnification',byN(300).vstate==='fly'&&/tee/.test(byN(300).img)&&!byN(300).box,byN(300));
-  ok('200/150/100/50/16 yd: Approach image (not a magnified Flyover)',[200,150,100,50,16].every(n=>byN(n).vstate==='approach'&&/approach/.test(byN(n).img)),vz.map(o=>[o.name,o.vstate,o.img]));
-  ok('progressive zoom grows toward the green (by nearest edge); green always in frame; golfer in frame from 100 yd in',byN(16).zoom>=byN(100).zoom&&byN(100).zoom>=byN(200).zoom&&vz.filter(o=>o.vstate==='approach').every(o=>o.green)&&[100,50,16].every(n=>byN(n).me),vz);
-  // Known limit (recorded, BL-024): the approved Approach camera starts about 137 yd out, so at 150-200 yd the golfer is below the picture
-  console.log('INFO approach framing at 200/150 yd: golfer in picture =',byN(200).me,byN(150).me);
+  ok('300, 200 and 150 yd: Flyover, whole hole, no magnification',[300,200,150].every(n=>byN(n).vstate==='fly'&&/tee/.test(byN(n).img)&&!byN(n).box&&byN(n).me&&byN(n).green),vz.slice(0,3));
+  ok('100/50/16 yd: Approach image (not a magnified Flyover), golfer and green in the picture at the switch',[100,50,16].every(n=>byN(n).vstate==='approach'&&/approach/.test(byN(n).img)&&byN(n).me&&byN(n).green),vz.map(o=>[o.name,o.vstate,o.img,o.me]));
+  ok('progressive zoom grows toward the green (by nearest edge); golfer and green in frame in every Approach case',byN(16).zoom>=byN(50).zoom&&byN(50).zoom>=byN(100).zoom&&byN(100).zoom>1&&vz.filter(o=>o.vstate==='approach').every(o=>o.green&&o.me),vz);
+
   ok('on, beside and behind the green: Approach image, golfer and green in frame',['centre','left 25 m','right 25 m','behind 30 m'].every(n=>byN(n).vstate==='approach'&&byN(n).me&&byN(n).green),vz.slice(6));
   const cy=await pg.evaluate(()=>{const P=window.__play,S=P.S,o={};P.goHole(8,true);P.goHole(9,true);S.mode='sim';S.me=P.course.alongFromGreen(9,50);P.render();
     o.a=S.vstate;P.cycleView();o.b=S.vstate;P.cycleView();o.c=S.vstate;P.cycleView();o.d=S.vstate;P.setTab('fly');

@@ -240,9 +240,19 @@ function loadHole(n,cb){
     var A={};D.features.features.forEach(function(f){A[f.properties.id]=f.properties.assignment||'source'});
     var tees=D.hole.tees.map(function(t){var f=h.feats.filter(function(x){return x.id===t.feature_id})[0];var uv=PGeo.centroid(f.uv);return {id:t.feature_id,sets:t.tee_sets,yards:t.measured_yards,candidate:A[t.feature_id]!=='source',uv:uv,ll:h.frame.toLonLat(uv[0],uv[1])}});
     (D.hole.tee_positions||[]).forEach(function(t){tees.push({id:t.id,sets:[t.tee_set],yards:t.measured_yards,candidate:false,owner:true,uv:h.frame.toUV(t.lonlat[0],t.lonlat[1]),ll:t.lonlat})});
-    HD[n]={D:D,hole:h,views:v,tees:tees};cb(HD[n])};
+    HD[n]={D:D,hole:h,views:v,tees:tees};HD[n].appYd=approachSwitchYd(n,HD[n]);cb(HD[n])};
   sc.onerror=function(){cb(null)};document.head.appendChild(sc);
 }
+/* v0.3.3 per-hole automatic Approach switch: the farthest straight-line centre yardage at which a golfer on the playing
+   line still appears inside the approved Approach picture (5% margin at the sides and bottom), rounded down to 5 yd,
+   capped at 200. Measured from the existing camera, so no imagery or coordinates change. An optional course value
+   C.approach_switch_yd[n] overrides it. Hole 9: about 100 yd. */
+function approachSwitchYd(n,hd){
+  if(C.approach_switch_yd&&C.approach_switch_yd[n])return C.approach_switch_yd[n];
+  var v=hd.views.approach,h=hd.hole;
+  for(var y=220;y>=40;y--){var ll=course.alongFromGreen(n,y);if(!ll)continue;var uv=h.frame.toUV(ll[0],ll[1]),m=v.V.project(uv[0],uv[1]);
+    if(m&&m[0]>=0.05*v.width&&m[0]<=0.95*v.width&&m[1]>=0&&m[1]<=0.95*v.height){var r=course.readout(n,ll,'sim',null,null);return r&&r.onCourse?Math.min(200,Math.floor(r.center/5)*5):200}}
+  return 100}
 /* Mapped tee for a scorecard tee on a hole: the tee box listing that tee set (closest to its card yardage if several).
    Never invents one: returns null when the tee set is not mapped. */
 function mappedTee(hd,tee,n){
@@ -302,9 +312,9 @@ function renderFly(){
   if(hd){
     if(S.simActive&&!S.me){var st=simStart(hd,n);if(st){S.mode='sim';S.me=st.ll;S.meLabel=st.src;r=renderReadout()}}
     var me=meUV(hd)||hd.tees[0].uv;
-    /* v0.3.0 automatic view: ONE transition Flyover -> Approach (v0.3.1: live GPS or simulation) when a valid position is within the existing 200 yd threshold
+    /* v0.3.0 automatic view: ONE transition Flyover -> Approach (v0.3.1: live GPS or simulation) when a valid position is within the hole's Approach switch (v0.3.3: hd.appYd, from the Approach picture's coverage; was 200 yd)
        (par 3s stay on Flyover, as before). Manual selection wins for the rest of the hole; never to Green, never back. */
-    if(!S.viewManual&&!S.autoDone&&S.vstate==='fly'&&((S.mode==='live'&&S.gk==='live')||(S.mode==='sim'&&S.simActive))&&r&&r.onCourse&&PARS[n-1]!==3&&r.center<=200){S.vstate='approach';S.autoDone=true;renderHeader()}
+    if(!S.viewManual&&!S.autoDone&&S.vstate==='fly'&&((S.mode==='live'&&S.gk==='live')||(S.mode==='sim'&&S.simActive))&&r&&r.onCourse&&PARS[n-1]!==3&&r.center<=(hd.appYd||200)){S.vstate='approach';S.autoDone=true;renderHeader()}
     /* v0.3.2: inside 100 yd the hole is played on the Approach image. A Flyover left over from the button (or a used-up
        200 yd transition) moves to Approach once; only a Flyover chosen from the menu stays. One-way: never back. */
     if(S.near&&S.vstate==='fly'&&!S.flyPinned&&((S.mode==='live'&&S.gk==='live')||(S.mode==='sim'&&S.simActive))){S.vstate='approach';S.autoDone=true;renderHeader()}
