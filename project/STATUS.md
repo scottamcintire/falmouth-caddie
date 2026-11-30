@@ -44,3 +44,21 @@ Stop for owner approval of Hole 9 before Holes 1–8 and 10–18 (the Overpass q
 - Shape, colour bands, elevation order, arrows and orientation are unchanged; the extraction is identical.
 - Release test: 123/123.
 - No change to GPS, tees, hazards or any other function.
+
+## v0.3.0-hole09-ui — 30 Nov 2026 (Phase 2: simplified interface)
+
+- **Navigation:** one row (‹ | view ↻ | ›) cycling Flyover → Approach → Green. Auto Hole and automatic hole switching are removed, as are the bottom tabs and the Tee/Approach buttons.
+- **Round and GPS:** one round/GPS pill:
+  - Start Round (neutral);
+  - Acquiring GPS (amber);
+  - LIVE ±yd (green);
+  - NO GPS or GPS OFF (red);
+  - SIMULATION (amber).
+
+  GPS is off until Start Round. End Round saves the round and stops GPS.
+- **Simulation:** opened only from the ⋯ menu; its controls are hidden otherwise, and GPS stays off while it runs.
+- **Automatic view:** one switch, Flyover → Approach, at 200 yd on live GPS. A manual choice wins for the rest of the hole.
+- **Score:** one tap, via the SCORE button.
+- **Unchanged:** GPS distance code, zoom, hazards, assets and coordinates.
+- **Tests:** release test 142/142, extended from 123, including iPhone SE, 13 and 15 Pro Max layouts.
+- **Rollback:** v0.2.1 = `811946e`.

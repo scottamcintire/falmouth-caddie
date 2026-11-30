@@ -10,13 +10,23 @@ const T={'.html':'text/html','.js':'text/javascript','.jpg':'image/jpeg','.png':
 const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.url.split('?')[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');
   if(!fs.existsSync(f)){res.writeHead(404);return res.end()}res.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)}).listen(8821);
 (async()=>{
-  const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13'],permissions:[]});const pg=await ctx.newPage();const errs=[];
+  const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13'],permissions:[]});
+  // v0.3.0: record every location request (the stub never answers, so GPS stays 'acquiring' until the test feeds fixes)
+  await ctx.addInitScript(()=>{window.__geo={watch:0,get:0};const g=navigator.geolocation;if(g){g.watchPosition=function(){window.__geo.watch++;return 1};g.getCurrentPosition=function(){window.__geo.get++};g.clearWatch=function(){}}});
+  const pg=await ctx.newPage();const errs=[];pg.on('dialog',d=>d.accept());
   pg.on('pageerror',e=>errs.push(String(e)));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-  await pg.goto('http://localhost:8821/');await pg.waitForTimeout(500);
+  await pg.goto('http://localhost:8821/');await pg.waitForTimeout(800);
+  const pv=await pg.evaluate(()=>({pill:document.getElementById('roundBtn').textContent,geo:window.__geo.watch+window.__geo.get,wanted:window.__play.gps.wanted(),modal:document.getElementById('teeModal').classList.contains('open'),
+    hn:document.getElementById('hn').textContent,view:document.getElementById('viewBtn').textContent,sim:!document.getElementById('simBox').hidden,old:['autoBtn','gpsBtn','srcTag','tFly','tGreen','vTee','simBtn'].filter(i=>document.getElementById(i))}));
+  ok('opens in Preview: Start Round pill, GPS off, no location request, Hole 9 Flyover, no sim controls, no tee prompt',pv.pill==='Start Round'&&pv.geo===0&&!pv.wanted&&!pv.modal&&pv.hn==='9'&&/^FLYOVER/.test(pv.view)&&!pv.sim,pv);
+  ok('removed controls gone (Auto hole, GPS button/label, bottom tabs, Tee/Approach buttons, Simulate button)',pv.old.length===0,pv.old);
+  await pg.click('#roundBtn');await pg.waitForTimeout(300);
   // tee choice
   const tees=await pg.$$eval('#teeList .teebtn',bs=>bs.map(x=>x.textContent));
   ok('tee choice lists White (default), Blue, Red with card totals',tees.length===3&&/White \(default\).*6,234/.test(tees[0])&&/Blue.*6,665/.test(tees[1])&&/Red.*5,551/.test(tees[2]),tees);
   await pg.click('#teeGo');await pg.waitForTimeout(800);
+  const st=await pg.evaluate(()=>({geo:window.__geo.watch,wanted:window.__play.gps.wanted(),pill:document.getElementById('roundBtn').textContent,cls:document.getElementById('roundBtn').className,round:!!window.__play.R()}));
+  ok('Start Round starts the round and live GPS (location request; pill amber Acquiring)',st.round&&st.wanted&&st.geo>=1&&/Acquiring/.test(st.pill)&&/acq/.test(st.cls),st);
   const head=await pg.evaluate(()=>({n:document.getElementById('hn').textContent,par:document.getElementById('par').textContent,card:document.getElementById('cardTxt').textContent}));
   ok('round opens on Hole 9, par 4, White 393 yd',head.n==='9'&&head.par==='PAR 4'&&/White tee 393 yd/.test(head.card),head);
   await pg.screenshot({path:path.join(SHOTS,'01_start.png')});
@@ -48,7 +58,29 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
   ok('hazard table identical in simulated and live mode at 7 positions',hz.every(h=>h.same),hz);
   ok('Hole 9 bunker listed when ahead and within 40 yd of the line',hz.some(h=>/Bunker/.test(h.table)),hz.map(h=>h.table));
   // Move Me: tap the picture in "move me" mode
-  await pg.evaluate(()=>{const P=window.__play;P.gps.stop(true);P.S.mode='off';P.S.me=null;P.S.view='tee';P.S.viewManual=true;P.render()});
+  // ---- v0.3.0 live pill + one-time automatic Flyover -> Approach transition (live GPS only)
+  const live=await pg.evaluate(()=>{const P=window.__play,S=P.S,a=P.course.alongFromGreen(9,300),c=P.course.alongFromGreen(9,150),d=P.course.alongFromGreen(9,100),out={};
+    P.fix(a[0],a[1],5);P.goHole(8,true);P.goHole(9,true);out.reset=S.vstate;
+    P.fix(a[0],a[1],5);out.at300=S.vstate;out.pill=document.getElementById('roundBtn').textContent;out.pc=document.getElementById('roundBtn').className;
+    P.fix(c[0],c[1],5);out.at150=S.vstate;
+    P.fix(d[0],d[1],5);out.zoom100=S.zoom&&S.zoom.z;
+    P.cycleView();out.tap=S.vstate;P.fix(a[0],a[1],5);P.fix(c[0],c[1],5);out.afterRecross=S.vstate;
+    P.fix(a[0],a[1],5);P.goHole(8,true);P.goHole(9,true);out.reset2=S.vstate;P.fix(a[0],a[1],5);P.cycleView();P.cycleView();P.cycleView();out.manualFly=S.vstate;P.fix(c[0],c[1],5);out.manualWins=S.vstate;
+    P.fix(a[0],a[1],5);P.goHole(8,true);P.goHole(9,true);P.fix(c[0],c[1],5);out.once=S.vstate;P.fix(a[0],a[1],5);out.noBack=S.vstate;return out});
+  ok('live fix: pill green with accuracy',/LIVE ±\d+ yd/.test(live.pill)&&/live/.test(live.pc),live);
+  ok('new hole opens on Flyover; stays Flyover beyond 200 yd',live.reset==='fly'&&live.at300==='fly'&&live.reset2==='fly',live);
+  ok('automatic transition once to Approach at the 200 yd threshold (live)',live.at150==='approach'&&live.once==='approach',live);
+  ok('progressive approach zoom still active inside Approach (100 yd)',live.zoom100>1,live);
+  ok('never switches back to Flyover, never auto to Green, no repeat on re-crossing',live.noBack==='approach'&&live.tap==='green'&&live.afterRecross==='green',live);
+  ok('manual view choice wins for the rest of the hole',live.manualFly==='fly'&&live.manualWins==='fly',live);
+  // ---- v0.3.0 simulation: manual only, GPS off, controls only while active
+  const hid=await pg.evaluate(()=>document.getElementById('simBox').hidden);ok('simulation controls hidden during live play',hid);
+  await pg.click('#menuBtn');await pg.click('#menuList [data-m="sim"]');await pg.waitForTimeout(400);
+  const sm=await pg.evaluate(()=>{const P=window.__play,S=P.S;return {wanted:P.gps.wanted(),pill:document.getElementById('roundBtn').textContent,box:!document.getElementById('simBox').hidden,mode:S.mode,me:!!S.me,label:S.meLabel,c:document.getElementById('yC').textContent}});
+  ok('Simulate (menu): GPS off, pill SIMULATION, controls shown, golfer placed at a mapped tee, labelled',!sm.wanted&&sm.pill==='SIMULATION'&&sm.box&&sm.mode==='sim'&&sm.me&&/SIMULATED/.test(sm.label)&&sm.c!=='—',sm);
+  const fx=await pg.evaluate(()=>{const P=window.__play,S=P.S,a=P.course.alongFromGreen(9,100),m0=S.me.slice();P.gps.fix({coords:{longitude:a[0],latitude:a[1],accuracy:5}});return {same:S.me[0]===m0[0]&&S.me[1]===m0[1],mode:S.mode}});
+  ok('a live fix never replaces the simulated position',fx.same&&fx.mode==='sim',fx);
+  await pg.evaluate(()=>{const P=window.__play;P.S.view='tee';P.S.vstate='fly';P.S.viewManual=true;P.render()});
   await pg.click('#mMe');
   await pg.evaluate(()=>{const P=window.__play;P.S.mode='sim';P.S.me=P.course.alongFromGreen(9,300);P.render();window.scrollTo(0,0)});
   await pg.waitForTimeout(300);const box=await (await pg.$('#stage')).boundingBox();
@@ -63,9 +95,21 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
   // approach view at 100 yd, screenshots at 300 / 100 / 40
   for(const y of [300,100,40]){await pg.evaluate(y=>{const P=window.__play;P.S.viewManual=false;P.S.mode='sim';P.S.me=P.course.alongFromGreen(9,y);P.render()},y);await pg.waitForTimeout(700);
     await pg.screenshot({path:path.join(SHOTS,'03_sim_'+y+'yd.png')})}
-  const view100=await pg.evaluate(()=>window.__play.S.view);ok('automatic approach view inside 200 yd',view100==='approach',view100);
-  // green tab
-  await pg.click('#tGreen');await pg.waitForTimeout(600);
+  const ts=await pg.evaluate(()=>{const P=window.__play,S=P.S;S.me=P.course.alongFromGreen(9,100);P.render();const before=S.me.slice();
+    document.getElementById('teeBtn2').click();document.querySelector('#teeList .teebtn[data-t="Red"]').click();document.getElementById('teeGo').click();
+    const after=S.me&&S.me.slice();document.getElementById('teeBtn2').click();document.querySelector('#teeList .teebtn[data-t="White"]').click();document.getElementById('teeGo').click();
+    return {moved:!after||after[0]!==before[0],label:S.meLabel,mode:S.mode}});
+  ok('tee change during simulation repositions the simulated golfer (Hole 9 tees have no tee-set assignment, so the first mapped tee is used)',ts.moved&&ts.mode==='sim'&&/SIMULATED/.test(ts.label),ts);
+  await pg.click('#simExit');await pg.waitForTimeout(300);
+  const ex=await pg.evaluate(()=>({sim:window.__play.S.simActive,mode:window.__play.S.mode,box:document.getElementById('simBox').hidden,pill:document.getElementById('roundBtn').textContent}));
+  ok('Exit simulation: no simulated or live position, simulation controls hidden, pill shows GPS OFF',!ex.sim&&ex.mode==='off'&&ex.box&&ex.pill==='GPS OFF',ex);
+  await pg.click('#menuBtn');await pg.click('#menuList [data-m="gps"]');await pg.waitForTimeout(200);
+  const lt=await pg.evaluate(()=>{const P=window.__play,S=P.S,a=P.course.alongFromGreen(9,120);P.fix(a[0],a[1],5);const before=S.me.slice();
+    document.getElementById('teeBtn2').click();document.querySelector('#teeList .teebtn[data-t="Red"]').click();document.getElementById('teeGo').click();
+    const same=S.me[0]===before[0]&&S.me[1]===before[1];document.getElementById('teeBtn2').click();document.querySelector('#teeList .teebtn[data-t="White"]').click();document.getElementById('teeGo').click();return {same,mode:S.mode}});
+  ok('tee change during live play never moves the GPS position',lt.same&&lt.mode==='live',lt);
+  while(!/^GREEN/.test(await pg.$eval('#viewBtn',e=>e.textContent))){await pg.click('#viewBtn');await pg.waitForTimeout(150)}
+  await pg.waitForTimeout(600);
   const gi=await pg.evaluate(()=>{const i=document.getElementById('greenImg');return i&&{w:i.naturalWidth,src:i.getAttribute('src')}});
   ok('green tab shows the Hole 9 heat map',gi&&gi.w>0&&/heatmap/.test(gi.src),gi);await pg.screenshot({path:path.join(SHOTS,'04_green_heat.png')});
   await pg.click('#g3d');await pg.waitForTimeout(600);
@@ -74,7 +118,7 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
   const pinUI=await pg.evaluate(()=>!!document.getElementById('inFront')||/ezLocator|pin sheet/i.test(document.body.innerText));
   ok('no daily-pin / EZLocator / pin-sheet controls',!pinUI);
   // scoring
-  await pg.click('#tScore');await pg.waitForTimeout(300);
+  await pg.click('#scoreBtn');await pg.waitForTimeout(300);
   await pg.click('#sPlus');await pg.click('#pPlus');await pg.click('#sPlus');
   const sc=await pg.evaluate(()=>({s:document.getElementById('strokes').textContent,p:document.getElementById('putts').textContent,t:document.getElementById('tStrokes').textContent,par:document.getElementById('tPar').textContent,
     out:[...document.querySelectorAll('#scTable tr.sum')].map(r=>r.innerText.replace(/\s+/g,' '))}));
@@ -92,7 +136,23 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
   ok('storage: only falmouth_v1: keys',keys.length>0&&keys.every(k=>k.startsWith('falmouth_v1:')),keys);
   const imgs=await pg.evaluate(async()=>{const out={};for(const s of ['img/hole09_tee.jpg','img/hole09_approach.jpg','img/hole09_heatmap.png','img/hole09_contours3d.png']){const r=await fetch(s);out[s]=r.status}return out});
   ok('all images load',Object.values(imgs).every(s=>s===200),imgs);
+  // ---- v0.3.0 End Round
+  await pg.evaluate(()=>{const P=window.__play,a=P.course.alongFromGreen(9,120);P.fix(a[0],a[1],5)});
+  await pg.click('#menuBtn');await pg.click('#menuList [data-m="end"]');await pg.waitForTimeout(400);
+  const er=await pg.evaluate(()=>({r:window.__play.R(),wanted:window.__play.gps.wanted(),mode:window.__play.S.mode,hist:JSON.parse(localStorage.getItem('falmouth_v1:history')||'[]').length,pill:document.getElementById('roundBtn').textContent,c:document.getElementById('yC').textContent}));
+  ok('End Round saves the round to history and stops GPS (back to Start Round)',!er.r&&!er.wanted&&er.mode==='off'&&er.hist===1&&er.pill==='Start Round'&&er.c==='—',er);
+  await pg.reload();await pg.waitForTimeout(600);
+  const rr=await pg.evaluate(()=>({wanted:window.__play.gps.wanted(),pill:document.getElementById('roundBtn').textContent}));
+  ok('after End Round a reload stays in Preview with GPS off',!rr.wanted&&rr.pill==='Start Round',rr);
   ok('no console errors',errs.length===0,errs);
+  // ---- v0.3.0 iPhone sizes: one navigation row, 44 px touch targets, no sideways scrolling
+  for(const dn of ['iPhone SE','iPhone 13','iPhone 15 Pro Max']){const c2=await b.newContext({...devices[dn]});const p2=await c2.newPage();
+    await p2.goto('http://localhost:8821/');await p2.waitForTimeout(700);
+    const L=await p2.evaluate(()=>{const r=id=>document.getElementById(id).getBoundingClientRect(),st=r('stage'),nav=[r('prev'),r('viewBtn'),r('next')];
+      return {vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth,oneRow:nav.every(x=>Math.abs(x.top-nav[0].top)<2),navH:Math.min(...nav.map(x=>x.height),r('roundBtn').height,r('scoreBtn').height,r('menuBtn').height),pillH:r('roundBtn').height,scoreH:r('scoreBtn').height,
+        imgTop:Math.round(st.top),imgVisible:Math.round(Math.min(st.bottom,innerHeight)-st.top)}});
+    ok(dn+': nav in one row, nav, round, menu and score targets at least 44 px, no sideways scroll',L.oneRow&&L.navH>=44&&L.sw<=L.vw,L);
+    await p2.screenshot({path:path.join(SHOTS,'07_'+dn.replace(/ /g,'_')+'.png')});await c2.close()}
   fs.writeFileSync(path.join(SHOTS,'test_result.json'),JSON.stringify(R,null,1));
   console.log(fails?`${fails} FAILED`:'ALL PASS',Object.keys(R.checks).length,'checks');
   await b.close();srv.close();process.exit(fails?1:0);

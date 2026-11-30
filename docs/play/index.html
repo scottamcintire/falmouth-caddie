@@ -18,7 +18,11 @@ button{cursor:pointer}
 .brand small{display:block;font-size:9.5px;letter-spacing:1.6px;color:#9fb3cf;text-transform:uppercase;margin-top:1px}
 .pillbtn{font-size:11px;border:1px solid #3d6bb0;color:#cfe0ff;border-radius:999px;padding:5px 10px;white-space:nowrap;background:none;text-decoration:none}
 .src{font-size:11px;font-weight:800;border-radius:999px;padding:5px 10px;white-space:nowrap;background:#2b3f5e;color:#cfe0ff}
-.src.live{background:#0f7a3c;color:#fff}.src.sim{background:#5a3b10;color:var(--amber)}
+.src.live{background:#0f7a3c;color:#fff}.src.sim,.src.acq{background:#5a3b10;color:var(--amber)}.src.bad{background:#7a1f16;color:#fff}
+button.src{border:0;font-size:12.5px;padding:8px 12px;min-height:44px}.menubtn{background:#18345d;border:1px solid #2c5591;border-radius:10px;min-width:44px;min-height:44px;font-size:18px;font-weight:800;line-height:1}
+.meta .scorebtn{background:#18345d;border:1px solid #2c5591;border-radius:10px;padding:7px 14px;min-height:44px;font-size:12.5px;letter-spacing:1px;text-align:center}.meta .scorebtn.on{background:#0f4f2a;border-color:#1f8a4c}
+.menuitem{display:block;width:100%;text-align:left;background:#18345d;border:1px solid #2c5591;border-radius:12px;padding:14px;margin:0 0 10px;font-weight:800;font-size:15px}.menuitem.danger{background:#4a1a14;border-color:#8a3226}
+.status.note{color:var(--amber)}.simhead{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
 .yard{display:grid;grid-template-columns:78px 1fr 1fr 1fr;align-items:stretch;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .hole{background:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .hole small{font-size:11px;font-weight:800;letter-spacing:1px;margin-top:3px}
@@ -32,8 +36,9 @@ button{cursor:pointer}
 .meta button{background:none;border:0;padding:0;font-weight:800;font-size:12px;text-align:left}
 .meta .card b{color:var(--amber)}.meta .flag{color:#ffb1a6;white-space:nowrap}
 .meta .kind{font-size:9.5px;letter-spacing:1.2px;color:#9fb3cf;font-weight:800}.meta .kind .prov{color:var(--amber)}.meta .card,.meta .flag{font-size:14px;line-height:1.5}
-.nav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:8px 10px;background:var(--navy)}
-.nav button{background:#18345d;border:1px solid #2c5591;border-radius:10px;padding:9px 6px;font-weight:800;font-size:14px}
+.nav{display:grid;grid-template-columns:54px 1fr 54px;gap:8px;padding:6px 10px;background:var(--navy)}
+.nav button{background:#18345d;border:1px solid #2c5591;border-radius:10px;padding:8px 6px;min-height:44px;font-weight:800;font-size:15px}
+.nav #prev,.nav #next{font-size:24px;line-height:1;padding:4px 0}.nav .view{letter-spacing:1px}
 .nav button:disabled{opacity:.35}
 .nav .auto{font-size:12px;padding:9px 10px}.nav .auto.on{background:#0f4f2a;border-color:#1f8a4c}
 main{min-height:calc(100svh - 260px)}
@@ -105,7 +110,7 @@ main{min-height:calc(100svh - 260px)}
 <body>
 <div class="top">
   <div class="brand"><div><b>Falmouth <i>AI</i> Caddie</b><small>Osprey · test site</small></div>
-    <span style="display:flex;gap:8px;align-items:center"><a class="pillbtn" href="../">Holes</a><span class="src" id="srcTag">GPS OFF</span></span></div>
+    <span style="display:flex;gap:6px;align-items:center"><button class="src" id="roundBtn">Start Round</button><button class="menubtn" id="menuBtn" aria-label="Menu">⋯</button></span></div>
   <div class="yard" id="yard">
     <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
     <div class="yc f"><strong id="yF">—</strong><span>FRONT</span></div>
@@ -114,28 +119,24 @@ main{min-height:calc(100svh - 260px)}
   </div>
   <div class="meta">
     <button id="cardBtn" class="card" aria-label="Change tee"><span class="kind">SCORECARD <span id="provTag"></span></span><br><span id="cardTxt"></span> ▾</button>
-    <span style="text-align:right"><span class="kind" id="liveKind">LIVE GPS</span><br><span class="flag" id="flagTxt"></span></span>
+    <button id="scoreBtn" class="scorebtn">SCORE</button>
   </div>
 </div>
-<div class="nav"><button id="prev">‹ Prev</button><button id="autoBtn" class="auto">Auto hole</button><button id="next">Next ›</button></div>
+<div class="nav"><button id="prev" aria-label="Previous hole">‹</button><button id="viewBtn" class="view" aria-label="Change view">FLYOVER ↻</button><button id="next" aria-label="Next hole">›</button></div>
 <main>
   <section id="pFly">
     <div id="flyWrap">
-      <div class="vseg"><div class="seg"><button id="vTee" class="on">TEE VIEW</button><button id="vApp">APPROACH</button></div></div>
       <div class="stage" id="stage"><img id="img" alt="Hole flyover"><svg id="ov" viewBox="0 0 1170 1800"></svg></div>
     </div>
     <div class="nofly" id="noFly" hidden></div>
     <div class="panel">
-      <button class="big" id="gpsBtn">Start live GPS</button>
-      <div class="status" id="gpsStatus">GPS off. Live yardages appear when you start GPS on the course.</div>
+      <div class="status" id="gpsStatus" hidden></div>
       <div class="list" id="haz"></div>
-      <button class="btn2 simbtn" id="simBtn" aria-expanded="false" aria-controls="simBox" hidden>SIMULATE ▸</button>
-      <div id="simBox"><h3 style="margin-top:16px">Try it without GPS (simulated)</h3>
+      <div id="simBox" hidden><div class="simhead"><h3 style="margin:0">Simulation · not your location</h3><button class="btn2" id="simExit">Exit</button></div>
       <div class="chips" id="presets"></div>
-      <div class="fine" id="teeNote"></div></div>
+      <div class="fine" id="teeNote"></div>
       <div class="row" id="tapRow"><span style="font-size:13px;color:#9fb3cf">Tap the picture to</span>
-        <div class="seg"><button id="mTarget" class="on">measure a spot</button><button id="mMe">move me</button></div></div>
-      <div class="row"><button class="btn2" id="wakeBtn">Keep screen on while GPS runs · ON</button></div>
+        <div class="seg"><button id="mTarget" class="on">measure a spot</button><button id="mMe">move me</button></div></div></div>
       <p class="fine" id="fine"></p>
     </div>
   </section>
@@ -147,6 +148,7 @@ main{min-height:calc(100svh - 260px)}
   </section>
   <section id="pScore" hidden>
     <div class="panel" style="border-top:0">
+      <p class="status note" id="noRound" hidden>Preview — no round in progress. Tap <b>Start Round</b> (top right) to keep score and turn on GPS.</p>
       <h3>Hole <span id="sHole">1</span> · Par <span id="sPar"></span> · <span id="sYds"></span></h3>
       <div class="counter">
         <div class="cnt"><span>STROKES</span><div><button id="sMinus" aria-label="Fewer strokes">−</button><strong id="strokes">—</strong><button id="sPlus" aria-label="More strokes">+</button></div></div>
@@ -164,14 +166,14 @@ main{min-height:calc(100svh - 260px)}
         <label class="fld">Round date<input type="date" id="roundDate"></label>
         <label class="fld">Tee<button class="btn2" id="teeBtn2" style="width:100%;margin-top:4px;padding:11px">—</button></label>
       </div>
-      <div class="row"><button class="btn2" id="export" style="flex:1">Export CSV</button><button class="btn2" id="finish" style="flex:1">Finish round</button></div>
+      <div class="row"><button class="btn2" id="export" style="flex:1">Export CSV</button><button class="btn2" id="finish" style="flex:1">End round</button></div>
       <h3 style="margin-top:20px">Round history</h3>
       <div class="list" id="history"></div>
       <p class="fine">Rounds are saved on this phone only, separately from the Pocasset apps.</p>
     </div>
   </section>
 </main>
-<nav class="tabs"><button id="tFly" class="on">FLYOVER</button><button id="tGreen">GREEN</button><button id="tScore">SCORE</button></nav>
+<div class="modal" id="menuModal"><div class="sheet"><h2 style="margin-top:0">Menu</h2><div id="menuList"></div><button class="btn2" id="menuClose" style="width:100%">Close</button></div></div>
 
 <div class="modal" id="teeModal"><div class="sheet">
   <h2 id="teeTitle">Start a round</h2><p class="fine" style="margin-top:0" id="teeSub">Choose your tee. White is the default; you can change it during the round.</p>
@@ -196,11 +198,11 @@ var store=new K.Store(localStorage), course=new K.Course(C), auto=new K.AutoHole
 var PARS=card.par, YD=0.9144;
 var TEE_COLORS={Blue:'#2f6fd6',White:'#f2f2f2',Red:'#d8342c'};
 var TEE_ORDER=['White','Blue','Red'];
-var prefs=store.get('prefs')||{}; if(!card.yards(prefs.tee||''))prefs.tee='White'; if(typeof prefs.autoHole!=='boolean')prefs.autoHole=true;
+var prefs=store.get('prefs')||{}; if(!card.yards(prefs.tee||''))prefs.tee='White'; prefs.autoHole=false;   // v0.3.0: automatic hole switching removed (owner, 30 Nov 2026)
 function savePrefs(){store.set('prefs',prefs)}
 var R=store.get('round');            // current V3 round (null until started)
 function saveRound(){if(R)store.set('round',R)}
-var S={tab:'fly',view:'tee',viewManual:false,me:null,meSrc:null,meLabel:'',target:null,tapMode:'target',acc:null,mode:'off',hd:null,offCourse:false};
+var S={tab:'fly',vstate:'fly',autoDone:false,simActive:false,gk:'off',pvHole:(C.flyover_holes[0]||1),view:'tee',viewManual:false,me:null,meSrc:null,meLabel:'',target:null,tapMode:'target',acc:null,mode:'off',hd:null,offCourse:false};
 var RULE={corridor_m:40*YD,max:4};
 /* Minimalist display (Pocasset v5.3.x; Falmouth: every built hole). Header (v5.3.0): beyond MIN_FAR_YD from the green centre (the header's
    V2.3.1 yardage) → centre only. Hazard labels (v5.3.1), independent of the green distance: a hazard is labelled when its
@@ -217,7 +219,7 @@ function labelHole(h){var o=Object.create(h);   // same hole for the overlay, wi
     return true}).slice(0,rule.max)};
   return o}
 S.simOpen=false;
-var hole=function(){return R?R.hole:1};
+var hole=function(){return R?R.hole:S.pvHole};   // preview (no round) shows the first built hole
 
 // ---------- toast
 var toastT;function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},2600)}
@@ -253,25 +255,31 @@ function renderHeader(){
   $('cardTxt').innerHTML='<span class="dot" style="background:'+TEE_COLORS[tee]+'"></span>'+tee+' tee <b>'+yardsCard(n)+' yd</b>';
   $('provTag').innerHTML=src==='provisional'?'· <span class="prov">PROVISIONAL</span>':'· PUBLISHED';
   $('prev').disabled=n===1;$('next').disabled=n===18;
-  $('autoBtn').textContent='Auto hole · '+(prefs.autoHole?'ON':'OFF');$('autoBtn').classList.toggle('on',prefs.autoHole);
-  var tag=$('srcTag');
-  if(S.mode==='live'){tag.className='src live';tag.textContent='LIVE'+(S.acc!=null?' ±'+K.yd(S.acc)+' yd':'')}
-  else if(S.mode==='sim'){tag.className='src sim';tag.textContent='SIMULATED'}
-  else{tag.className='src';tag.textContent='GPS OFF'}
-  $('liveKind').textContent=S.mode==='sim'?'SIMULATED':'LIVE GPS';
-  var on=gps.wanted();$('gpsBtn').textContent=on?'Stop GPS':'Start live GPS';$('gpsBtn').classList.toggle('stop',on);
+  var ps=pillState(),tag=$('roundBtn');tag.className='src '+ps.c;tag.textContent=ps.t;
+  $('viewBtn').textContent=VIEW_NAMES[S.vstate]+' ↻';
+  $('scoreBtn').classList.toggle('on',S.tab==='score');$('scoreBtn').textContent=S.tab==='score'?'CLOSE ✕':'SCORE';
+}
+/* v0.3.0 single round/GPS control: one pill shows round status and GPS status; it is the only GPS indicator. */
+var VIEW_NAMES={fly:'FLYOVER',approach:'APPROACH',green:'GREEN'};
+function pillState(){
+  if(S.simActive)return {c:'sim',t:'SIMULATION'};
+  if(!R)return {c:'',t:'Start Round'};
+  if(!gps.wanted())return {c:'bad',t:'GPS OFF'};
+  if(S.gk==='error')return {c:'bad',t:'NO GPS'};
+  if(S.mode==='live'&&S.gk==='live')return {c:'live',t:'● LIVE'+(S.acc!=null?' ±'+K.yd(S.acc)+' yd':'')};
+  return {c:'acq',t:'Acquiring GPS…'};
 }
 // GPS readout (V2.3.1 engine) for the header
 function renderReadout(){
   var n=hole(),ids=['yF','yC','yB'];
   $('yard').classList.remove('min');
-  if(!S.me){ids.forEach(function(i){$(i).textContent='—'});$('flagTxt').textContent='';return null}
-  var r=course.readout(n,S.me,S.mode==='live'?'live':'sim',S.acc,null);if(!r){ids.forEach(function(i){$(i).textContent='—'});$('flagTxt').textContent='';S.offCourse=false;return null}
+  if(!S.me){ids.forEach(function(i){$(i).textContent='—'});return null}
+  var r=course.readout(n,S.me,S.mode==='live'?'live':'sim',S.acc,null);if(!r){ids.forEach(function(i){$(i).textContent='—'});S.offCourse=false;return null}
   S.offCourse=!r.onCourse;
   $('yard').classList.toggle('min',minFar(n,r));   // values below are still written; only front/back cells are hidden
-  if(!r.onCourse){ids.forEach(function(i){$(i).textContent='—'});$('flagTxt').textContent='';return r}
+  if(!r.onCourse){ids.forEach(function(i){$(i).textContent='—'});return r}
   $('yF').textContent=r.front;$('yC').textContent=r.center;$('yB').textContent=r.back;
-  $('flagTxt').textContent='';
+  
   return r;
 }
 
@@ -281,15 +289,18 @@ function renderFly(){
   var n=hole(),hd=S.hd&&S.hd.n===n?S.hd.data:null;
   var r=renderReadout();
   var hasFly=C.flyover_holes.indexOf(n)>=0;
-  $('flyWrap').hidden=!hd;$('noFly').hidden=!!hd;$('tapRow').hidden=!hd;
+  $('flyWrap').hidden=!hd;$('noFly').hidden=!!hd;
   if(!hd){
     $('noFly').innerHTML=hasFly?'Loading Hole '+n+' flyover…':'<b>Hole '+n+':</b> not built yet. This test site has Hole 9 only; scoring works on every hole.';
     $('haz').innerHTML='';
   }
   if(hd){
+    if(S.simActive&&!S.me){var st=simStart(hd,n);if(st){S.mode='sim';S.me=st.ll;S.meLabel=st.src;setStatus(st.src+'. This is not your actual location.','note');r=renderReadout()}}
     var me=meUV(hd)||hd.tees[0].uv;
-    if(!S.viewManual&&r&&r.onCourse)S.view=(PARS[n-1]===3||r.center>200)?'tee':'approach';
-    $('vTee').classList.toggle('on',S.view==='tee');$('vApp').classList.toggle('on',S.view==='approach');
+    /* v0.3.0 automatic view: ONE transition Flyover -> Approach when a valid LIVE fix is within the existing 200 yd threshold
+       (par 3s stay on Flyover, as before). Manual selection wins for the rest of the hole; never to Green, never back. */
+    if(!S.viewManual&&!S.autoDone&&S.vstate==='fly'&&S.mode==='live'&&S.gk==='live'&&r&&r.onCourse&&PARS[n-1]!==3&&r.center<=200){S.vstate='approach';S.autoDone=true;renderHeader()}
+    S.view=S.vstate==='approach'?'approach':'tee';
     var v=hd.views[S.view];$('img').src=v.image;
     $('stage').style.setProperty('--ar',v.width+'/'+v.height);
     var zb=zoomTarget(n,hd,v,me,r);
@@ -302,7 +313,7 @@ function renderFly(){
       $('ov').innerHTML=o.svg;applyBox(v,zb);
     }
   }
-  if(S.offCourse&&S.mode==='live')setStatus('You appear to be away from the mapped holes (more than 180 m from every built hole’s playing line). No on-course yardages are shown. Use a simulated position to preview.','warn');
+  if(S.offCourse&&S.mode==='live')setStatus('You appear to be away from the mapped holes (more than 180 m from every built hole’s playing line). No on-course yardages are shown.','note');
   renderPresets(hd);
 }
 /* ---------- GPS zoom (all flyover holes). The image and its overlay move together: the overlay is redrawn
@@ -361,7 +372,7 @@ function renderPresets(hd){
     hd.tees.filter(function(t){return !t.sets.length&&!list.some(function(x){return x.ll===t.ll})}).forEach(function(t){list.push({label:'Mapped tee · '+t.yards+' yd (sim)',ll:t.ll,src:'SIMULATED from a mapped tee box ('+t.yards+' yd along the line) that matches no scorecard tee within 10 yd'})});
     if(mt&&mt.candidate)note+='The '+tee+' tee box here is a <b>candidate</b> (the map filed it under another hole); confirm on the course. ';
   } else {
-    if(!C.hole_paths[n]){presetList=[];$('presets').innerHTML='';$('teeNote').innerHTML='Hole '+n+' isn’t built yet.';$('simBtn').hidden=true;return}
+    if(!C.hole_paths[n]){presetList=[];$('presets').innerHTML='';$('teeNote').innerHTML='Hole '+n+' isn’t built yet.';$('simBox').hidden=!S.simActive;return}
     var p0=C.hole_paths[n][0];list.push({label:'Line start (not a tee)',ll:p0,src:'SIMULATED at the start of the mapped playing line — not a specific tee'});
     note='Tee boxes for Hole '+n+' are not mapped yet; the '+tee+' scorecard yardage is shown. ';
   }
@@ -370,37 +381,65 @@ function renderPresets(hd){
   if(DEV&&ZOOM_HOLES.indexOf(n)>=0){[150,75,50,25,10].forEach(function(y){var ll=devPoint(n,y,false);if(ll)list.push({label:'DEV '+y,ll:ll,src:'DEV simulated '+y+' yd short of the green edge'})});
     var bl=devPoint(n,15,true);if(bl)list.push({label:'DEV beyond 15',ll:bl,src:'DEV simulated 15 yd beyond the back edge of the green'})}
   presetList=list;
-  var col=MIN_HOLES.indexOf(n)>=0;   // SIMULATE collapsed behind one button (Phase 1: Hole 2 only)
-  $('simBtn').hidden=!col;$('simBox').hidden=col&&!S.simOpen;
-  $('simBtn').textContent='SIMULATE '+(S.simOpen?'▾':'▸');$('simBtn').setAttribute('aria-expanded',String(!col||S.simOpen));
+  $('simBox').hidden=!S.simActive;   // v0.3.0: simulation controls only while simulation is active
   $('presets').innerHTML=list.map(function(p,i){return '<button data-i="'+i+'"'+(S.mode==='sim'&&S.meLabel===p.src?' class="on"':'')+'>'+p.label+'</button>'}).join('');
   $('teeNote').innerHTML=note;
 }
-$('simBtn').onclick=function(){S.simOpen=!S.simOpen;renderPresets(S.hd&&S.hd.n===hole()?S.hd.data:null)};
 $('presets').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=presetList[+b.dataset.i];
-  if(gps.wanted())gps.stop(true);S.mode='sim';S.me=p.ll;S.acc=null;S.meLabel=p.src;S.target=null;setStatus(p.src+'. This is not your actual location.','warn');render()});
+  if(gps.wanted())gps.stop(true);S.mode='sim';S.me=p.ll;S.acc=null;S.meLabel=p.src;S.target=null;setStatus(p.src+'. This is not your actual location.','note');render()});
 $('stage').addEventListener('click',function(e){
   var hd=S.hd&&S.hd.data;if(!hd||!S.me)return;var vv=hd.views[S.view],r=$('stage').getBoundingClientRect(),bx=S.box||{x:0,y:0,w:vv.width,h:vv.height},x=bx.x+(e.clientX-r.left)/r.width*bx.w,y=bx.y+(e.clientY-r.top)/r.height*bx.h;
   var uv=vv.V.unproject(x,y);if(!uv)return;
-  if(S.tapMode==='me'){if(gps.wanted())gps.stop(true);S.mode='sim';S.me=hd.hole.frame.toLonLat(uv[0],uv[1]);S.meLabel='SIMULATED at the spot you tapped';S.target=null;setStatus(S.meLabel+'.','warn')}else S.target=uv;
+  if(S.tapMode==='me'&&S.simActive){S.mode='sim';S.me=hd.hole.frame.toLonLat(uv[0],uv[1]);S.meLabel='SIMULATED at the spot you tapped';S.target=null;setStatus(S.meLabel+'.','note')}else S.target=uv;
   render()});
 $('mTarget').onclick=function(){S.tapMode='target';this.classList.add('on');$('mMe').classList.remove('on')};
 $('mMe').onclick=function(){S.tapMode='me';this.classList.add('on');$('mTarget').classList.remove('on')};
-$('vTee').onclick=function(){S.view='tee';S.viewManual=true;render()};$('vApp').onclick=function(){S.view='approach';S.viewManual=true;render()};
+/* v0.3.0 view button: Flyover -> Approach -> Green -> Flyover. A tap is a manual choice for the rest of the hole.
+   From the score card it returns to the current view. */
+function cycleView(){if(S.tab==='score'){setTab(S.vstate==='green'?'green':'fly');return}
+  S.vstate={fly:'approach',approach:'green',green:'fly'}[S.vstate];S.viewManual=true;setTab(S.vstate==='green'?'green':'fly')}
+$('viewBtn').onclick=cycleView;
+$('scoreBtn').onclick=function(){setTab(S.tab==='score'?(S.vstate==='green'?'green':'fly'):'score')};
+/* ---------- v0.3.0 simulation: manual only; GPS stays off; starts at the selected tee's mapped position */
+function simStart(hd,n){var tee=R?R.tee:prefs.tee,mt=mappedTee(hd,tee,n);
+  if(mt)return {ll:mt.ll,src:'SIMULATED at the '+tee+' tee'+(mt.owner?' (owner-reported position)':' (mapped tee box)')};
+  var p=presetList&&presetList[0];return p?{ll:p.ll,src:p.src}:null}
+function enterSim(){if(gps.wanted())gps.stop(true);S.simActive=true;S.mode='sim';S.me=null;S.acc=null;S.target=null;S.tapMode='target';
+  $('mTarget').classList.add('on');$('mMe').classList.remove('on');if(S.tab==='score')setTab('fly');else render()}
+function exitSim(){S.simActive=false;S.mode='off';S.me=null;S.meLabel='';S.target=null;S.tapMode='target';setStatus('','');render()}
+$('simExit').onclick=exitSim;
 
 // ---------- GPS (V2.3.1 behaviour via PCaddie.Gps)
-function setStatus(t,k){var el=$('gpsStatus');el.textContent=t;el.className='status '+(k||'')}
+function setStatus(t,k){var el=$('gpsStatus');el.textContent=t;el.className='status '+(k||'');el.hidden=!t||!(k==='error'||k==='note')}   // v0.3.0: only problems and simulation notes are shown; GPS state is on the pill
 var gps=new K.Gps(store,{
-  onFix:function(pt,acc){S.mode='live';S.me=pt;S.acc=acc;S.meLabel='';
-    var nh=auto.step(pt,hole(),prefs.autoHole,'live');
-    if(nh&&R){R.hole=nh;saveRound();S.target=null;S.viewManual=false;toast('Automatically selected Hole '+nh+'. Use Prev/Next to override.')}
-    render()},
-  onStatus:function(t,k){setStatus(t,k)},
+  onFix:function(pt,acc){if(S.simActive)return;   // never mix a live fix into a simulation
+    S.mode='live';S.me=pt;S.acc=acc;S.meLabel='';S.gk='live';render()},   // v0.3.0: no automatic hole switching
+  onStatus:function(t,k){S.gk=k;setStatus(t,k);renderHeader()},
   onStop:function(){S.mode='off';S.me=null;S.acc=null;render()}
 });
-$('gpsBtn').onclick=function(){if(gps.wanted())gps.stop();else{if(S.mode==='sim'){S.mode='off';S.me=null}gps.start()}render()};
-function updWake(){$('wakeBtn').textContent='Keep screen on while GPS runs · '+(gps.wakeOn?'ON':'OFF')}
-$('wakeBtn').onclick=function(){gps.setWake(!gps.wakeOn);updWake()};
+function updWake(){}
+/* ---------- v0.3.0 round control and menu */
+function startGps(){S.gk='warn';gps.start();render()}
+function endRound(){if(!R)return;if(!confirm('End this round? It is saved to round history on this phone and GPS stops.'))return;
+  var H=store.get('history')||[];R.finished=new Date().toISOString();H.push(R);store.set('history',H);S.pvHole=R.hole;R=null;store.remove('round');
+  if(gps.wanted())gps.stop(true);S.mode='off';S.me=null;S.acc=null;S.gk='off';S.simActive=false;setStatus('','');toast('Round saved. GPS off.');setTab('fly')}
+function menuItems(){var L=[];
+  if(S.simActive)L.push(['exitsim','Exit simulation']);
+  if(R&&!S.simActive&&!gps.wanted())L.push(['gps','Turn GPS back on']);
+  if(!R&&!S.simActive)L.push(['start','Start Round']);
+  L.push(['tee','Change tee']);
+  if(!S.simActive)L.push(['sim','Simulate (preview / testing — GPS stays off)']);
+  L.push(['wake','Keep screen on while GPS runs: '+(gps.wakeOn?'ON':'OFF')]);
+  L.push(['home','Course page']);
+  if(R)L.push(['end','End Round','danger']);
+  return L}
+function openMenu(){$('menuList').innerHTML=menuItems().map(function(m){return '<button class="menuitem'+(m[2]?' '+m[2]:'')+'" data-m="'+m[0]+'">'+m[1]+'</button>'}).join('');$('menuModal').classList.add('open')}
+$('menuList').addEventListener('click',function(e){var b=e.target.closest('button[data-m]');if(!b)return;var m=b.dataset.m;$('menuModal').classList.remove('open');
+  if(m==='exitsim')exitSim();else if(m==='gps')startGps();else if(m==='start')openTee('start');else if(m==='tee')openTee(R?'change':'start');
+  else if(m==='sim')enterSim();else if(m==='wake'){gps.setWake(!gps.wakeOn)}else if(m==='home')location.href='../';else if(m==='end')endRound()});
+$('menuClose').onclick=function(){$('menuModal').classList.remove('open')};
+$('menuBtn').onclick=openMenu;
+$('roundBtn').onclick=function(){if(!R&&!S.simActive)openTee('start');else openMenu()};
 
 // ---------- GREEN tab (owner-supplied heat map / 3D contour screenshots; no pins in this version)
 S.gview='heat';
@@ -419,6 +458,7 @@ gc.addEventListener('touchend',function(e){if(swX===null)return;var dx=e.changed
 
 // ---------- SCORE tab (V2.3.1 rules)
 function renderScore(){
+  $('noRound').hidden=!!R;
   if(!R)return;var n=hole(),h=R.holes[n-1],yds=card.yards(R.tee),src=card.source(R.tee);
   $('sHole').textContent=n;$('sPar').textContent=PARS[n-1];$('sYds').textContent=R.tee+' '+yds[n-1]+' yd';
   $('strokes').textContent=h.strokes==null?'—':h.strokes;$('putts').textContent=h.putts==null?'—':h.putts;
@@ -448,8 +488,7 @@ function download(name,text){var url=URL.createObjectURL(new Blob([text],{type:'
 function roundCSV(r){var src=card.source(r.tee);return K.csv(r,PARS,card.yards(r.tee),src==='provisional'?'newer card (provisional)':'published card')}
 $('export').onclick=function(){download('falmouth_round_'+R.date+'.csv',roundCSV(R))};
 $('history').addEventListener('click',function(e){var b=e.target.closest('button[data-h]');if(!b)return;var r=(store.get('history')||[])[+b.dataset.h];if(r)download('falmouth_round_'+r.date+'.csv',roundCSV(r))});
-$('finish').onclick=function(){if(!confirm('Finish this round? It is saved to round history on this phone and a new round starts.'))return;
-  var H=store.get('history')||[];R.finished=new Date().toISOString();H.push(R);store.set('history',H);R=null;store.remove('round');openTee('start')};
+$('finish').onclick=endRound;   // v0.3.0: End Round saves the round and stops GPS
 
 // ---------- tee choice (start of round / during the round); persisted in V3 prefs
 var teeMode='start',teePick=null;
@@ -463,20 +502,23 @@ function drawTees(){$('teeList').innerHTML=TEE_ORDER.map(function(t){var y=card.
   $('cardSrc').innerHTML='Yardages: '+C.scorecard.original.sources[0].name+'.'}
 $('teeList').addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(!b)return;teePick=b.dataset.t;drawTees()});
 $('teeGo').onclick=function(){prefs.tee=teePick;savePrefs();
-  if(teeMode==='start'){R=K.newRound(teePick,$('startDate').value||K.todayStr());R.hole=C.flyover_holes[0]||1;saveRound()}else{R.tee=teePick;saveRound()}
-  $('teeModal').classList.remove('open');render()};
+  var startNow=teeMode==='start'&&!R;
+  if(startNow){R=K.newRound(teePick,$('startDate').value||K.todayStr());R.hole=S.pvHole;saveRound()}else if(R){R.tee=teePick;saveRound()}
+  $('teeModal').classList.remove('open');
+  // v0.3.0: in simulation a new tee moves the simulated golfer to that tee; in live play the GPS position is never touched
+  if(S.simActive){S.me=null;S.target=null}
+  if(startNow&&!S.simActive){startGps();return}   // Start Round turns on live GPS (this tap is the permission gesture)
+  render()};
 $('teeCancel').onclick=function(){$('teeModal').classList.remove('open')};
 $('cardBtn').onclick=function(){openTee(R?'change':'start')};$('teeBtn2').onclick=function(){openTee('change')};
 
 // ---------- holes / tabs
-function goHole(n,manual){if(!R||n<1||n>18)return;R.hole=n;saveRound();S.target=null;S.viewManual=false;
-  if(manual){prefs.autoHole=false;savePrefs();auto.reset()}
-  if(S.mode==='sim')S.me=null,S.mode='off',setStatus('Pick a simulated position or start GPS.','');
-  render()}
+function goHole(n,manual){if(n<1||n>18)return;if(R){R.hole=n;saveRound()}else S.pvHole=n;S.target=null;
+  S.viewManual=false;S.autoDone=false;S.vstate='fly';S.zoom=null;   // v0.3.0: a new hole opens on Flyover and re-arms the one automatic transition
+  if(S.simActive){S.me=null}   // simulation restarts at the selected tee of the new hole (if mapped)
+  if(S.tab==='score')render();else setTab('fly')}
 $('prev').onclick=function(){goHole(hole()-1,true)};$('next').onclick=function(){goHole(hole()+1,true)};
-$('autoBtn').onclick=function(){prefs.autoHole=!prefs.autoHole;auto.reset();savePrefs();render()};
-function setTab(t){S.tab=t;['fly','green','score'].forEach(function(k){$({fly:'pFly',green:'pGreen',score:'pScore'}[k]).hidden=k!==t;$({fly:'tFly',green:'tGreen',score:'tScore'}[k]).classList.toggle('on',k===t)});render();window.scrollTo(0,0)}
-$('tFly').onclick=function(){setTab('fly')};$('tGreen').onclick=function(){setTab('green')};$('tScore').onclick=function(){setTab('score')};
+function setTab(t){S.tab=t;['fly','green','score'].forEach(function(k){$({fly:'pFly',green:'pGreen',score:'pScore'}[k]).hidden=k!==t});render();window.scrollTo(0,0)}
 
 function render(){
 
@@ -491,10 +533,10 @@ $('fine').innerHTML='Live GPS uses the Pocasset method: front/back follow the li
  'Course outlines are from OpenStreetMap and are <b>unverified</b> (hazards labelled UNVERIFIED until checked). Woods are illustrative. '+
  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
 updWake();
-window.__play={zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
+window.__play={cycleView:cycleView,enterSim:enterSim,exitSim:exitSim,endRound:endRound,openMenu:openMenu,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
   fix:function(lon,lat,acc){gps.setWanted(true);gps.fix({coords:{longitude:lon,latitude:lat,accuracy:acc==null?5:acc}})}};
+if(!R&&gps.wanted())gps.stop(true);   // v0.3.0: GPS is off unless a round is in progress (an active round resumes as before)
 gps.attach();
-if(!R)openTee('start');
 render();
 })();
 </script>
