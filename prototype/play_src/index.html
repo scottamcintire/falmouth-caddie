@@ -206,7 +206,7 @@ var prefs=store.get('prefs')||{}; if(!card.yards(prefs.tee||''))prefs.tee='White
 function savePrefs(){store.set('prefs',prefs)}
 var R=store.get('round');            // current V3 round (null until started)
 function saveRound(){if(R)store.set('round',R)}
-var S={tab:'fly',vstate:'fly',autoDone:false,simActive:false,gk:'off',pvHole:(C.flyover_holes[0]||1),view:'tee',viewManual:false,me:null,meSrc:null,meLabel:'',target:null,tapMode:'target',acc:null,mode:'off',hd:null,offCourse:false};
+var S={tab:'fly',vstate:'fly',autoDone:false,near:false,flyPinned:false,simActive:false,gk:'off',pvHole:(C.flyover_holes[0]||1),view:'tee',viewManual:false,me:null,meSrc:null,meLabel:'',target:null,tapMode:'target',acc:null,mode:'off',hd:null,offCourse:false};
 var RULE={corridor_m:40*YD,max:4};
 /* Minimalist display (Pocasset v5.3.x; Falmouth: every built hole). Header (v5.3.0): beyond MIN_FAR_YD from the green centre (the header's
    V2.3.1 yardage) → centre only. Hazard labels (v5.3.1), independent of the green distance: a hazard is labelled when its
@@ -275,11 +275,12 @@ function pillState(){
 }
 // GPS readout (V2.3.1 engine) for the header
 function renderReadout(){
-  var n=hole(),ids=['yF','yC','yB'];
+  var n=hole(),ids=['yF','yC','yB'],wasNear=S.near;S.near=false;
   $('yard').classList.remove('min');
   if(!S.me){ids.forEach(function(i){$(i).textContent='—'});return null}
   var r=course.readout(n,S.me,S.mode==='live'?'live':'sim',S.acc,null);if(!r){ids.forEach(function(i){$(i).textContent='—'});S.offCourse=false;return null}
   S.offCourse=!r.onCourse;
+  S.near=r.onCourse&&(r.center<=100||(wasNear&&r.center<=110));   // v0.3.2: inside 100 yd (leave at 110: no flicker from GPS jitter)
   $('yard').classList.toggle('min',minFar(n,r));   // values below are still written; only front/back cells are hidden
   if(!r.onCourse){ids.forEach(function(i){$(i).textContent='—'});return r}
   $('yF').textContent=r.front;$('yC').textContent=r.center;$('yB').textContent=r.back;
@@ -304,6 +305,9 @@ function renderFly(){
     /* v0.3.0 automatic view: ONE transition Flyover -> Approach (v0.3.1: live GPS or simulation) when a valid position is within the existing 200 yd threshold
        (par 3s stay on Flyover, as before). Manual selection wins for the rest of the hole; never to Green, never back. */
     if(!S.viewManual&&!S.autoDone&&S.vstate==='fly'&&((S.mode==='live'&&S.gk==='live')||(S.mode==='sim'&&S.simActive))&&r&&r.onCourse&&PARS[n-1]!==3&&r.center<=200){S.vstate='approach';S.autoDone=true;renderHeader()}
+    /* v0.3.2: inside 100 yd the hole is played on the Approach image. A Flyover left over from the button (or a used-up
+       200 yd transition) moves to Approach once; only a Flyover chosen from the menu stays. One-way: never back. */
+    if(S.near&&S.vstate==='fly'&&!S.flyPinned&&((S.mode==='live'&&S.gk==='live')||(S.mode==='sim'&&S.simActive))){S.vstate='approach';S.autoDone=true;renderHeader()}
     S.view=S.vstate==='approach'?'approach':'tee';
     var v=hd.views[S.view];$('img').src=v.image;
     $('stage').style.setProperty('--ar',v.width+'/'+v.height);
@@ -327,7 +331,7 @@ function renderFly(){
 var DEV=/[?&]dev=1\b/.test(location.search);
 var ZOOM_HOLES=C.flyover_holes, ZOOM_STEP=0.1;   // every hole with a flyover (approved on Hole 2, 17 Nov 2026)
 function zoomTarget(n,hd,v,me,r){
-  if(ZOOM_HOLES.indexOf(n)<0||!S.me||!r||!r.onCourse){S.zoom=null;return null}
+  if(ZOOM_HOLES.indexOf(n)<0||!S.me||!r||!r.onCourse||S.view!=='approach'){S.zoom=null;return null}   // v0.3.2: progressive zoom on the Approach image only; Flyover always shows the whole hole
   var key=n+'|'+S.view+'|'+S.mode;   // a new hole, view or source (simulated/live) starts fresh
   var ey=edgeYards(n,S.me);   // nearest green edge (not the centre)
   if(!S.zoom||S.zoom.key!==key||S.mode==='sim')S.zoom={key:key,yd:ey,z:PFly.zoomFor(ey)};   // simulated jumps apply at once
@@ -401,7 +405,8 @@ $('mMe').onclick=function(){S.tapMode='me';this.classList.add('on');$('mTarget')
 /* v0.3.0 view button: Flyover -> Approach -> Green -> Flyover. A tap is a manual choice for the rest of the hole.
    From the score card it returns to the current view. */
 function cycleView(){if(S.tab==='score'){setTab(S.vstate==='green'?'green':'fly');return}
-  S.vstate={fly:'approach',approach:'green',green:'fly'}[S.vstate];S.viewManual=true;setTab(S.vstate==='green'?'green':'fly')}
+  S.vstate=(S.near?{fly:'approach',approach:'green',green:'approach'}:{fly:'approach',approach:'green',green:'fly'})[S.vstate];   // v0.3.2: inside 100 yd: Approach <-> Green
+  S.viewManual=true;S.flyPinned=false;setTab(S.vstate==='green'?'green':'fly')}
 $('viewBtn').onclick=cycleView;
 $('scoreBtn').onclick=function(){setTab(S.tab==='score'?(S.vstate==='green'?'green':'fly'):'score')};
 /* ---------- v0.3.0 simulation: manual only; GPS stays off; starts at the selected tee's mapped position */
@@ -432,6 +437,7 @@ function menuItems(){var L=[];
   if(R&&!S.simActive&&!gps.wanted())L.push(['gps','Turn GPS back on']);
   if(!R&&!S.simActive)L.push(['start','Start Round']);
   L.push(['tee','Change tee']);
+  if(S.vstate!=='fly'||S.tab!=='fly')L.push(['fly','Full-hole flyover']);
   if(!S.simActive)L.push(['sim','Simulate (preview / testing — GPS stays off)']);
   L.push(['wake','Keep screen on while GPS runs: '+(gps.wakeOn?'ON':'OFF')]);
   L.push(['home','Course page']);
@@ -440,6 +446,7 @@ function menuItems(){var L=[];
 function openMenu(){$('menuList').innerHTML=menuItems().map(function(m){return '<button class="menuitem'+(m[2]?' '+m[2]:'')+'" data-m="'+m[0]+'">'+m[1]+'</button>'}).join('');$('menuModal').classList.add('open')}
 $('menuList').addEventListener('click',function(e){var b=e.target.closest('button[data-m]');if(!b)return;var m=b.dataset.m;$('menuModal').classList.remove('open');
   if(m==='exitsim')exitSim();else if(m==='gps')startGps();else if(m==='start')openTee('start');else if(m==='tee')openTee(R?'change':'start');
+  else if(m==='fly'){S.vstate='fly';S.viewManual=true;S.flyPinned=true;setTab('fly')}
   else if(m==='sim')enterSim();else if(m==='wake'){gps.setWake(!gps.wakeOn)}else if(m==='home')location.href='../';else if(m==='end')endRound()});
 $('menuClose').onclick=function(){$('menuModal').classList.remove('open')};
 $('menuBtn').onclick=openMenu;
@@ -528,7 +535,7 @@ $('cardBtn').onclick=function(){openTee(R?'change':'start')};$('teeBtn2').onclic
 
 // ---------- holes / tabs
 function goHole(n,manual){if(n<1||n>18)return;if(S.pend&&S.pend.dirty)toast('Unsaved score for Hole '+S.pend.n+' not recorded.');S.pend=null;if(R){R.hole=n;saveRound()}else S.pvHole=n;S.target=null;
-  S.viewManual=false;S.autoDone=false;S.vstate='fly';S.zoom=null;   // v0.3.0: a new hole opens on Flyover and re-arms the one automatic transition
+  S.viewManual=false;S.autoDone=false;S.vstate='fly';S.zoom=null;S.flyPinned=false;S.near=false;   // v0.3.0: a new hole opens on Flyover and re-arms the one automatic transition
   if(S.simActive){S.me=null}   // simulation restarts at the selected tee of the new hole (if mapped)
   if(S.tab==='score')render();else setTab('fly')}
 $('prev').onclick=function(){goHole(hole()-1,true)};$('next').onclick=function(){goHole(hole()+1,true)};

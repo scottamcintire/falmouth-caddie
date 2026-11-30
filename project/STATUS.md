@@ -73,3 +73,13 @@ Stop for owner approval of Hole 9 before Holes 1–8 and 10–18 (the Overpass q
 - **Simulation:** shorter wording and no repeated status line. A tee change moves the golfer only to a verified mapped tee for that set; Hole 9 has none, so the position is kept. Exit during a round resumes live GPS.
 - **Technical notes:** moved under "About". The attribution and the unverified-map warning stay visible.
 - **Tests:** release test 152/152. Rollback: v0.3.0 `bba0787`.
+
+## v0.3.2-hole09 — 30 Nov 2026 (view selection and zoom)
+
+- **Cause of the 16 yd Flyover:** progressive zoom also applied to the Flyover image, as in Pocasset. A Flyover left in place, by a button tap or after the one-time 200 yd switch was used up, was therefore magnified instead of switching to the Approach image.
+- **Fix:**
+  - Zoom applies to the Approach image only; Flyover always shows the whole hole.
+  - Inside 100 yd (left again only beyond 110 yd), the view button cycles Approach ↔ Green, and a button-chosen Flyover moves to Approach once.
+  - The full-hole Flyover is in the ⋯ menu and stays until the view button is tapped.
+  - The 200 yd one-time switch (live and simulation) is unchanged.
+- **Tests:** release test 161/161. Rollback: v0.3.1 `9aeaa9a`.
