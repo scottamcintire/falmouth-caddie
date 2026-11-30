@@ -183,9 +183,60 @@ const srv=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.u
   const rl=await pg.evaluate(()=>({tee:window.__play.R().tee,s:window.__play.R().holes[8].strokes,hole:window.__play.R().hole}));
   ok('round, tee and hole persist across reload',rl.tee==='Blue'&&rl.s===5&&rl.hole===9,rl);
   const keys=await pg.evaluate(()=>Object.keys(localStorage));
-  ok('storage: only falmouth_v1: keys',keys.length>0&&keys.every(k=>k.startsWith('falmouth_v1:')),keys);
+  ok('storage: only falmouth_v1: keys (plus the shared golfer profile key when loaded)',keys.length>0&&keys.every(k=>k.startsWith('falmouth_v1:')||k==='aic_profile_v1'),keys);
   const imgs=await pg.evaluate(async()=>{const out={};for(const s of ['img/hole09_tee.jpg','img/hole09_approach.jpg','img/hole09_heatmap.png']){const r=await fetch(s);out[s]=r.status}return out});
   ok('all images load',Object.values(imgs).every(s=>s===200),imgs);
+  // ---- v0.4.0 compact Shot Advisor + private golfer profile
+  // A fictional profile is used here (this test is published). With AIC_TEST_PROFILE=<private file> the owner's own checks run too.
+  const SYN={schema:'ai-caddie-platform/golfer-profile@1',golfer:'test',distances_are:'typical playing yards (test)',
+    clubs:[{name:'Driver',full:[205,215],tee_only:true},{name:'5-Hybrid',full:[175,185]},{name:'7-Iron',full:145},{name:'9-Iron',full:118},
+      {name:'X1°',three_quarter:[65,75],full:100},{name:'X2°',quarter:[10,20],half:[30,40],three_quarter:[50,65],controlled:80,full:90},{name:'X3°',half:[15,20],three_quarter:35,full:70}],
+    preferences:{reliable_swaps:[{instead_of:'Driver',use:'5-Hybrid',when:'off the tee'}],short_game:{below_yd:90,tight_lie_club:'X2°',tight_lie_avoid:['X3°'],prefer_partial_over_full:true}}};
+  const OWN=process.env.AIC_TEST_PROFILE?JSON.parse(fs.readFileSync(process.env.AIC_TEST_PROFILE,'utf8')):null;
+  const noAdv=await pg.evaluate(()=>{const P=window.__play;P.enterSim();P.S.me=P.course.alongFromGreen(9,150);P.render();return {hidden:document.getElementById('adv').hidden,prof:!!P.getProfile()}});
+  ok('no golfer profile: advisor hidden, app otherwise unchanged',noAdv.hidden&&!noAdv.prof,noAdv);
+  const link='http://localhost:8821/?t=1#aicp='+Buffer.from(JSON.stringify(OWN||SYN)).toString('base64url');
+  await pg.goto(link);await pg.waitForTimeout(800);
+  const imp=await pg.evaluate(()=>({hash:location.hash,href:location.href,stored:!!localStorage.getItem('aic_profile_v1'),toast:document.getElementById('toast').textContent}));
+  ok('profile link: stored on the phone, removed from the address bar',imp.stored&&imp.hash===''&&!/aicp/.test(imp.href)&&/saved/.test(imp.toast),{hash:imp.hash,stored:imp.stored,toast:imp.toast});
+  const pub=await pg.evaluate(async()=>{const t=(await (await fetch('index.html')).text())+(await (await fetch('course.js')).text())+(await (await fetch('advisor.js')).text());return {clubs:/"clubs"\s*:\s*\[\s*\{/.test(t),aicp:/aicp=[A-Za-z0-9_-]{20}/.test(t)}});
+  ok('privacy: no golfer profile data in the published app files',!pub.clubs&&!pub.aicp,pub);
+  const a1=await pg.evaluate(()=>{const P=window.__play,S=P.S;P.enterSim();S.me=P.course.alongFromGreen(9,300);P.render();
+    const g=id=>document.getElementById(id),b=g('advBar').getBoundingClientRect(),st=g('stage').getBoundingClientRect();
+    const o={shown:!g('adv').hidden,collapsed:g('advBody').hidden,l1:g('advL1').textContent,l2:g('advL2').textContent,c1:g('advC1').textContent,c2:g('advC2').textContent,h:Math.round(b.height),below:Math.abs(b.top-st.bottom)<2,sw:document.documentElement.scrollWidth<=innerWidth};
+    S.me=P.course.alongFromGreen(9,140);P.render();o.c1b=g('advC1').textContent;o.l1b=g('advL1').textContent;o.collapsed2=g('advBody').hidden;return o});
+  ok('advisor bar: shown collapsed directly below the image, 44–56 px, two labelled clubs, no sideways scroll',a1.shown&&a1.collapsed&&/ATTACK/.test(a1.l1)&&/PLAY SMART/.test(a1.l2)&&a1.c1.length>0&&a1.c2.length>0&&a1.h>=44&&a1.h<=56&&a1.below&&a1.sw,a1);
+  ok('advisor keeps updating while collapsed (300 → 140 yd)',a1.collapsed2&&a1.c1b!==a1.c1,a1);
+  await pg.click('#advBar');await pg.waitForTimeout(150);
+  const exA=await pg.evaluate(()=>{const g=id=>document.getElementById(id);return {open:!g('advBody').hidden,txt:g('advBody').innerText,aria:g('advBar').getAttribute('aria-expanded')}});
+  ok('expanded: full club and swing, typical range, target distance, reasons, limits (not carry, hazards unverified)',exA.open&&exA.aria==='true'&&/TO GREEN CENTRE \d+ YD/.test(exA.txt)&&/typical/.test(exA.txt)&&/not confirmed carry/.test(exA.txt)&&/(not verified|incomplete)/.test(exA.txt)&&!/safe(?! —)/i.test(exA.txt.replace('never treat a shot as safe','')),exA.txt.slice(0,400));
+  await pg.click('#advBar');await pg.waitForTimeout(100);
+  const col=await pg.evaluate(()=>document.getElementById('advBody').hidden);ok('tap again collapses',col);
+  const hc=await pg.evaluate(()=>{const P=window.__play,S=P.S;document.getElementById('advBar').click();const before=!document.getElementById('advBody').hidden;P.goHole(8,true);P.goHole(9,true);S.me=P.course.alongFromGreen(9,140);P.render();return {before,after:document.getElementById('advBody').hidden}});
+  ok('changing holes collapses the advisor',hc.before&&hc.after,hc);
+  // short game and preference logic through the advisor itself, at exact centre yardages on Hole 9
+  const logic=await pg.evaluate(([SYN,OWN])=>{const P=window.__play,hd=P.HD[9];
+    const at=y=>{let best=null,bd=1e9;for(let k=Math.max(1,y-15);k<=y+15;k+=0.1){const q=P.course.alongFromGreen(9,k),r=q&&P.course.readout(9,q,'sim',null,null);if(r&&r.onCourse&&Math.abs(r.center-y)<bd){bd=Math.abs(r.center-y);best=q}}return best};
+    const run=(prof,y)=>{const ll=at(y),r=P.course.readout(9,ll,'sim',null,null),me=hd.hole.frame.toUV(ll[0],ll[1]);
+      const a=PAdvisor.recommend({hole:hd.hole,me,targetUV:hd.hole.centerUV,targetYd:r.center,targetKind:'centre',centreYd:r.center,par:4,teeUVs:hd.tees.map(t=>t.uv),cfg:P.advisorConfig(prof),posText:PFly.posText,strategy:null});
+      return a.mode==='short'?{mode:a.mode,t:a.tight.club+' '+a.tight.swing,r:a.rough.club+' '+a.rough.swing}:{mode:a.mode,a:a.attack&&a.attack.club,s:a.smart&&a.smart.club}};
+    const o={syn70:run(SYN,70),syn80:run(SYN,80),synTL:[]};for(let y=20;y<90;y+=5)o.synTL.push(run(SYN,y).t);
+    if(OWN){o.own70=run(OWN,70);o.own80=run(OWN,80);o.ownTL=[];for(let y=10;y<90;y+=5)o.ownTL.push(run(OWN,y).t);o.own150=run(OWN,150);o.own230=run(OWN,230)}
+    return o},[SYN,OWN]);
+  ok('logic: ¾ before an equally good full swing (70 yd: X1° ¾ over X3° full)',logic.syn70.t==='X1° three_quarter'&&logic.syn70.r==='X1° three_quarter',logic.syn70);
+  ok('logic: controlled swing (80 yd: X2° controlled)',logic.syn80.t==='X2° controlled'&&logic.syn80.r==='X2° controlled',logic.syn80);
+  ok('logic: a tight-lie-avoided club is never the tight-lie choice (10–85 yd)',logic.synTL.every(t=>!/^X3°/.test(t)),logic.synTL);
+  if(OWN){ok('OWNER: 70 yd → ¾ 48° (not full 56°)',/^48° three_quarter$/.test(logic.own70.t)&&/^48° three_quarter$/.test(logic.own70.r),logic.own70);
+    ok('OWNER: 80 yd → controlled 52°',logic.own80.t==='52° controlled'&&logic.own80.r==='52° controlled',logic.own80);
+    ok('OWNER: never 56° from a tight lie (10–85 yd)',logic.ownTL.every(t=>!/^56°/.test(t)),logic.ownTL)}
+  const ab=await pg.evaluate(()=>{const P=window.__play,S=P.S,g=id=>document.getElementById(id),at=y=>{let best=null,bd=1e9;for(let k=Math.max(1,y-15);k<=y+15;k+=0.1){const q=P.course.alongFromGreen(9,k),r=q&&P.course.readout(9,q,'sim',null,null);if(r&&r.onCourse&&Math.abs(r.center-y)<bd){bd=Math.abs(r.center-y);best=q}}return best};
+    S.me=at(80);P.render();return {l1:g('advL1').textContent,l2:g('advL2').textContent,c1:g('advC1').textContent,c2:g('advC2').textContent}});
+  ok('short game bar: TIGHT LIE | ROUGH with swing abbreviations (Ctrl)',ab.l1==='TIGHT LIE'&&ab.l2==='ROUGH'&&/ · Ctrl$/.test(ab.c1)&&/ · Ctrl$/.test(ab.c2),ab);
+  await pg.click('#menuBtn');await pg.click('#menuList [data-m="adv"]');await pg.waitForTimeout(150);
+  const off=await pg.evaluate(()=>document.getElementById('adv').hidden);ok('club advice can be turned off (⋯ menu)',off);
+  await pg.click('#menuBtn');await pg.click('#menuList [data-m="adv"]');await pg.waitForTimeout(150);
+  const on=await pg.evaluate(()=>!document.getElementById('adv').hidden);ok('…and back on',on);
+  await pg.click('#simExit');await pg.waitForTimeout(200);
   // ---- v0.3.0 End Round
   await pg.evaluate(()=>{const P=window.__play,a=P.course.alongFromGreen(9,120);P.fix(a[0],a[1],5)});
   await pg.click('#menuBtn');await pg.click('#menuList [data-m="end"]');await pg.waitForTimeout(400);

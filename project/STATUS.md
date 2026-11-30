@@ -90,3 +90,10 @@ Stop for owner approval of Hole 9 before Holes 1–8 and 10–18 (the Overpass q
 - **Change:** the automatic switch is now set per hole from that coverage (5% margin, rounded down to 5 yd, capped at 200), which gives **100 yd** for Hole 9. An optional course value `approach_switch_yd` can override it. Live and simulation behave the same.
 - **Unchanged:** zoom formula, Approach ↔ Green inside 100 yd with the 110 yd release, Flyover from the menu, imagery, coordinates, scoring and GPS distances.
 - **Tests:** release test 162/162. Rollback: v0.3.2 `64596c3`.
+
+## v0.4.0-hole09 — 30 Nov 2026 (compact Shot Advisor + private golfer profile)
+
+- **Advisor:** the Pocasset Shot Advisor (`app/advisor.js`) plus four platform additions: a controlled swing; clubs to avoid from a tight lie; partial swings preferred over an equally good full swing; swing labels (¼ ½ ¾ Ctrl). ATTACK / PLAY SMART and TIGHT LIE / ROUGH are kept. No Pocasset hole rules.
+- **Bar:** a compact advisor bar (52 px) directly below the image, collapsed by default and updating live. Tap to expand for full club, swing, typical range, target and reasons, plus the limits (typical yards, not carry; hazards unverified). It collapses on hole change.
+- **Profile:** loaded only from a private one-time link (URL fragment). It is stored on the phone (`aic_profile_v1`) and removed from the address bar. No profile, or advice turned off in the ⋯ menu, means no bar. No personal data is in this repository.
+- **Tests:** release test 176/176 public (the owner-profile checks run privately). Rollback: v0.3.3 `8603016`.

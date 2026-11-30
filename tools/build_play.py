@@ -15,6 +15,7 @@ out = P('prototype', 'play')
 if os.path.exists(out): shutil.rmtree(out)
 for d in ('img', 'holes'): os.makedirs(os.path.join(out, d))
 for f in ('geo.js', 'flyover.js', 'caddie.js'): shutil.copy2(P('app', f), os.path.join(out, f))
+if os.path.exists(P('app', 'advisor.js')): shutil.copy2(P('app', 'advisor.js'), os.path.join(out, 'advisor.js'))   # optional module (v0.4.0)
 shutil.copy2(P('prototype', 'play_src', 'index.html'), os.path.join(out, 'index.html'))
 sc = json.load(open(P('data', 'scorecard', 'osprey_scorecard.json')))
 for t, e in sc['original']['tees'].items():
