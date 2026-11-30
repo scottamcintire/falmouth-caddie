@@ -9,18 +9,20 @@
    "source_sha256": "fff9746d65a7dd72379924483b75c487451937fe73f0ddb7d9718a0a5ec4be4b",
    "made_by": "pipeline/greens/run_greenkit_course.py falmouth 9 (greenkit unchanged, no pin registration)",
    "style": "courses/falmouth/green_style.json (Falmouth reference standard: contours +18% opacity, shading +12%, relief +10%)"
-  },
-  "hole09_contours3d.png": {
-   "from": "reference/IMG_8987_3d.png",
-   "sha256": "6e04097cc5a1d3b6b9bf4cebe2dd1edf8dcc52e2334bdf3380f2b7b363c2f1f1",
-   "source_sha256": "7f8f66685f7a9e327c18456c435209995b1e7a09516e251a0de484fd37ef5a74"
   }
  },
  "operations": [
-  "heat map: greenkit extract + render, unchanged greenkit and STYLE; silhouette pre-extraction for the transparent route (docs/GREEN_RENDERING_PROCESS.md); 13/13 slope arrows and 15/15 colour bands from the source; no pin; Falmouth style overrides applied at render time (greenkit files unchanged)",
-  "3D view: unchanged from v0.1.0 (crop; source pin marker pixels inpainted)"
+  "heat map: greenkit extract + render, unchanged greenkit and STYLE; silhouette pre-extraction for the transparent route (docs/GREEN_RENDERING_PROCESS.md); 13/13 slope arrows and 15/15 colour bands from the source; no pin; Falmouth style overrides applied at render time (greenkit files unchanged)"
  ],
  "not_known": "No elevation values, contour interval, slope percentages or scale are given by the source; none are shown or implied. Colours are relative high/low only.",
  "orientation": "Front at the bottom, looking along the straight tee-to-green line (bearing ~225 deg). Check vs OSM outline: major-axis tilt heat map +8.4 deg vs OSM +10.9 deg when viewed along 225 deg (agree within 2.5 deg); aspect 1.85 vs 1.58 (OSM outline is a coarse 13-point trace).",
- "registration": "Display only. The image is not georeferenced; GPS distances use the OSM green outline."
+ "registration": "Display only. The image is not georeferenced; GPS distances use the OSM green outline.",
+ "source_assets_not_published": {
+  "hole09_contours3d.png": {
+   "from": "reference/IMG_8987_3d.png",
+   "sha256": "6e04097cc5a1d3b6b9bf4cebe2dd1edf8dcc52e2334bdf3380f2b7b363c2f1f1",
+   "source_sha256": "7f8f66685f7a9e327c18456c435209995b1e7a09516e251a0de484fd37ef5a74",
+   "note": "BL-001 (owner, 30 Nov 2026): screenshot-style 3D view removed from play; kept here as a source asset with reference/IMG_8987_3d.png"
+  }
+ }
 }

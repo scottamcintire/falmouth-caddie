@@ -62,3 +62,14 @@ Stop for owner approval of Hole 9 before Holes 1–8 and 10–18 (the Overpass q
 - **Unchanged:** GPS distance code, zoom, hazards, assets and coordinates.
 - **Tests:** release test 142/142, extended from 123, including iPhone SE, 13 and 15 Pro Max layouts.
 - **Rollback:** v0.2.1 = `811946e`.
+
+## v0.3.1-hole09 — 30 Nov 2026 (refinements from iPhone testing)
+
+- **Automatic Approach view:** the 200 yd switch now also works in simulation, including a Move Me jump straight inside 200 yd. It happens once per hole, a manual choice wins, it never switches back and never goes to Green.
+- **Hazard table:** it now uses the same 250 yd rule as the map labels. Before, it listed every hazard in the corridor, which is why a bunker 347+ yd away appeared.
+- **Navigation:** the navigation row is part of the sticky header, so it stays on screen with the yardages.
+- **Score:** an unsaved hole shows par in grey as a default. Changes stay pending until Save; saved scores are kept, and nothing is recorded automatically.
+- **Green view (BL-001):** the greenkit rendering is the only Green view. The screenshot-style 3D view and its toggle are removed from play; the screenshots stay in `data/`.
+- **Simulation:** shorter wording and no repeated status line. A tee change moves the golfer only to a verified mapped tee for that set; Hole 9 has none, so the position is kept. Exit during a round resumes live GPS.
+- **Technical notes:** moved under "About". The attribution and the unverified-map warning stay visible.
+- **Tests:** release test 152/152. Rollback: v0.3.0 `bba0787`.
