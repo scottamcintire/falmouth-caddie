@@ -209,11 +209,11 @@ main{min-height:calc(100svh - 260px)}
 
 <div class="toast" id="toast"></div>
 
-<script src="geo.js"></script>
-<script src="flyover.js"></script>
-<script src="caddie.js"></script>
-<script src="advisor.js"></script>
-<script src="course.js"></script>
+<script src="geo.js?v=0.8.0"></script>
+<script src="flyover.js?v=0.8.0"></script>
+<script src="caddie.js?v=0.8.0"></script>
+<script src="advisor.js?v=0.8.0"></script>
+<script src="course.js?v=0.8.0"></script>
 <script>
 (function(){
 'use strict';
@@ -306,7 +306,7 @@ var HD={};   // n -> {D, hole, views, tees}
 function loadHole(n,cb){
   if(C.flyover_holes.indexOf(n)<0){cb(null);return}
   if(HD[n]){cb(HD[n]);return}
-  var sc=document.createElement('script');sc.src='holes/hole'+String(n).padStart(2,'0')+'.js';
+  var sc=document.createElement('script');sc.src='holes/hole'+String(n).padStart(2,'0')+'.js?v=0.8.0';
   sc.onload=function(){var D=PLAYHOLES[n],h=new PGeo.Hole(D.hole,D.features),T=new PGeo.Terrain(D.terrain),v={tee:D.views.tee,approach:D.views.approach};if(D.views.mid)v.mid=D.views.mid;   // v0.8 mid-range view (BL-057), only where rendered
     v.tee.V=new PGeo.View(v.tee,T);v.approach.V=new PGeo.View(v.approach,T);if(v.mid)v.mid.V=new PGeo.View(v.mid,T);
     var A={};D.features.features.forEach(function(f){A[f.properties.id]=f.properties.assignment||'source'});
