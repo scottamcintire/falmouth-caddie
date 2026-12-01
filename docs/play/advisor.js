@@ -4,7 +4,13 @@
    expected distance, distance remaining, and a risk / advantage line, plus which one is starred.
    Honesty rules: hazards are used only as mapped (status shown); distances are estimates, so no "carries the hazard"
    claims; a shorter shot is never called safe; if nothing meaningfully different exists, Play Smart = Attack.
-   Works in browsers (window.PAdvisor) and in Node (module.exports) for tests. */
+   Works in browsers (window.PAdvisor) and in Node (module.exports) for tests.
+   Platform v0.6 (BL-052): every shot is a STRAIGHT line from the golfer. For each club and swing the engine searches the aim
+   directions whose flight stays within a corridor of +/-corridor_half_yd around the playing line (doglegs included) and
+   picks the one that lands nearest the line (inside the mapped fairway first, when one is mapped). Remaining yardage is
+   from that landing point. A shot with no such line is flagged and not offered. No fairway mapped: the corridor rule is
+   used alone and the output says so; no geometry is invented. If no meaningfully different alternative exists, the
+   result is single (one recommendation). Hazard positions and carries are never claimed as verified. */
 (function (root) {
   'use strict';
   var YD = 0.9144, SWINGS = ['quarter', 'half', 'three_quarter', 'controlled', 'full'],   // platform: 'controlled' = between ¾ and full
@@ -16,6 +22,11 @@
     for (var i = 0; i < L.length - 1; i++) { var d = dist(L[i], L[i + 1]); if (m <= d || i === L.length - 2) { var f = d ? m / d : 0; return [L[i][0] + f * (L[i + 1][0] - L[i][0]), L[i][1] + f * (L[i + 1][1] - L[i][1])]; } m -= d; }
     return L[0];
   }
+  function segD(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+  function polyD(p, L) { var m = Infinity; for (var i = 0; i < L.length - 1; i++) { var d = segD(p, L[i], L[i + 1]); if (d < m) m = d; } return m; }
+  // signed offset of p from polyline L: + = golfer's right (hole frame: u = right, v = forward)
+  function side(p, L) { var bi = 0, bd = Infinity; for (var i = 0; i < L.length - 1; i++) { var d = segD(p, L[i], L[i + 1]); if (d < bd) { bd = d; bi = i; } }
+    var a = L[bi], b = L[bi + 1], cr = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); return cr < 0 ? bd : -bd; }
   function options(cfg) {
     var out = [];
     cfg.clubs.forEach(function (c) {
@@ -44,18 +55,67 @@
     if (inRing(a.me, a.hole.green) || D < minLo) return Object.assign(base, { mode: 'green', message: D < minLo ? 'Inside ' + minLo + ' yd — shorter than any distance in your table.' : 'On the green — putt.' });
 
     var route = a.hole.route(a.me); route[route.length - 1] = a.targetUV;
+    // ---- v0.6 straight-line geometry (BL-052)
+    var me = a.me, T = a.targetUV, n = route.length, lastD = dist(route[n - 2], route[n - 1]) || 1;
+    var Lx = route.concat([[T[0] + (T[0] - route[n - 2][0]) / lastD * 60, T[1] + (T[1] - route[n - 2][1]) / lastD * 60]]);   // line + 60 m past the target
+    // corridor = within corridor_half_yd of the playing line, or within rough_allowance_yd of the mapped fairway or green
+    var W = (R.corridor_half_yd != null ? R.corridor_half_yd : 15) * YD, RA = (R.rough_allowance_yd != null ? R.rough_allowance_yd : 10) * YD;
+    var fws = a.hole.feats.filter(function (f) { return f.cls === 'fairway' && f.type === 'Polygon'; }), fwMapped = fws.length > 0;
+    function inPlay(p) { return inRing(p, a.hole.green) || fws.some(function (f) { return inRing(p, f.uv); }); }
+    function fwGap(p) { var m = Infinity; fws.forEach(function (f) { for (var i = 0; i < f.uv.length - 1; i++) m = Math.min(m, segD(p, f.uv[i], f.uv[i + 1])); }); return m; }
+    function gGap(p) { var g = a.hole.green, m = Infinity; for (var i = 0; i < g.length - 1; i++) m = Math.min(m, segD(p, g[i], g[i + 1])); return m; }
+    var corrMemo = {};
+    function inCorr(p) { var k = Math.round(p[0] / 1.5) + ',' + Math.round(p[1] / 1.5); if (corrMemo[k] === undefined) corrMemo[k] = inCorr0(p); return corrMemo[k]; }   // 1.5 m cells
+    function inCorr0(p) { return polyD(p, Lx) <= W || inPlay(p) || gGap(p) <= RA || (fwMapped && fwGap(p) <= RA); }
+    var baseAng = Math.atan2(T[1] - me[1], T[0] - me[0]);
+    function flightOK(ang, m) { var ux = Math.cos(ang), uy = Math.sin(ang); for (var t = 3; t <= m; t += 3) if (!inCorr([me[0] + ux * t, me[1] + uy * t])) return false; return inCorr([me[0] + ux * m, me[1] + uy * m]); }
+    var aimCache = {}, hzFeat = {}; a.hole.feats.forEach(function (f) { if (f.cls === 'bunker' || f.cls === 'water') hzFeat[f.id] = f.uv; });
+    function aimFor(yd) {   // best straight line of length yd that stays in the corridor; null if none
+      if (aimCache[yd] !== undefined) return aimCache[yd];
+      var m = yd * YD, best = null, cands = [], onL = null;
+      for (var i = 0; i < Lx.length - 1 && !onL; i++) { var sa = Lx[i], sb = Lx[i + 1], sd = dist(sa, sb);   // exact on-line landing first
+        for (var t = 0; t <= sd; t += 0.5) { var q = [sa[0] + (sb[0] - sa[0]) * t / sd, sa[1] + (sb[1] - sa[1]) * t / sd]; if (dist(q, me) >= m) { onL = q; break; } } }
+      if (onL) cands.push(Math.atan2(onL[1] - me[1], onL[0] - me[0]));
+      for (var k = -75; k <= 75; k += 1.5) cands.push(baseAng + k * Math.PI / 180);
+      for (var ci = 0; ci < cands.length; ci++) {
+        var ang = cands[ci]; if (!flightOK(ang, m)) continue;
+        var land = [me[0] + Math.cos(ang) * m, me[1] + Math.sin(ang) * m], off = polyD(land, Lx), ip = fwMapped && inPlay(land);
+        var sc = (fwMapped && !ip ? 1000 : 0) + off + dist(land, T) * 0.01;
+        if (!best || sc < best.sc) best = { ang: ang, land: land, sc: sc, off: off, inPlay: ip };
+      }
+      return (aimCache[yd] = best);
+    }
+    var CUT = (R.dogleg_cut_yd != null ? R.dogleg_cut_yd : 10) * YD;
+    // how far a straight flight strays from the playing line (or from the direct line to the green, when that line is itself in the corridor)
+    function maxOff(ang, m) { var ux = Math.cos(ang), uy = Math.sin(ang), mo = 0, Dl = [me, landAt(baseAng, 600)];
+      for (var t = 3; t <= m; t += 3) { var q = [me[0] + ux * t, me[1] + uy * t], d = polyD(q, Lx); if (directOK) d = Math.min(d, polyD(q, Dl)); mo = Math.max(mo, d); } return mo; }
+    function landAt(ang, yd) { return [me[0] + Math.cos(ang) * yd * YD, me[1] + Math.sin(ang) * yd * YD]; }
+    var directOK = flightOK(baseAng, Math.min(dist(me, T), 400 * YD));
     function evalShot(o) {
-      var land = along(route, o.mid * YD), rem = dist(land, a.targetUV) / YD, risks = [];
+      var aim = aimFor(o.mid), ang = aim ? aim.ang : baseAng, land = aim ? aim.land : landAt(baseAng, o.mid), rem = dist(land, a.targetUV) / YD, risks = [];
       haz.forEach(function (h) {
+        // v0.6: a side hazard (not across the line, not in front of the green) is in play only if its mapped outline comes
+        // within the lateral tolerance (side_tolerance_pct of the distance, at least side_tolerance_min_yd) of this shot's landing zone
+        if (h.position !== 'across' && !/^green-front/.test(h.position || '')) {
+          var hf = hzFeat[h.id], tol = Math.max(R.side_tolerance_min_yd != null ? R.side_tolerance_min_yd : 8, o.mid * (R.side_tolerance_pct != null ? R.side_tolerance_pct : 7) / 100) * YD;
+          if (hf) { var z0 = landAt(ang, o.lo), z1 = landAt(ang, o.hi), md = Infinity;
+            for (var vi = 0; vi < hf.length; vi++) md = Math.min(md, segD(hf[vi], z0, z1));
+            if (!inRing(z0, hf) && !inRing(z1, hf) && md > tol) return; }
+        }
+        var unv = h.status !== 'verified' ? ' (position unverified)' : '';
         var r = Math.round(h.reach), c = Math.round(h.carry), nm = hzName(h, posText);
         var line = h.cls === 'water' || h.position === 'across' || /^green-front/.test(h.position || '');
-        if (o.lo <= h.carry && o.hi >= h.reach) risks.push({ id: h.id, cls: h.cls, kind: 'in', line: line, text: (line ? 'In range of mapped ' : 'Side bunker in range: ') + nm + ' ' + r + '–' + c });
-        else if (h.cls === 'water' && o.lo > h.carry && o.lo - h.carry < R.water_carry_margin_yd) risks.push({ id: h.id, cls: h.cls, kind: 'fly', line: true, text: 'Must fly pond (far edge ' + c + '); carry unconfirmed' });
-        else if (h.cls === 'water' && o.hi < h.reach && h.reach - o.hi < R.water_short_margin_yd) risks.push({ id: h.id, cls: h.cls, kind: 'short', line: true, text: 'Ends ≤' + Math.ceil(h.reach - o.hi) + ' yd short of pond' });
+        if (o.lo <= h.carry && o.hi >= h.reach) risks.push({ id: h.id, cls: h.cls, kind: 'in', line: line, text: (line ? 'In range of mapped ' : 'Side bunker in range: ') + nm + ' ' + r + '–' + c + unv });
+        else if (h.cls === 'water' && o.lo > h.carry && o.lo - h.carry < R.water_carry_margin_yd) risks.push({ id: h.id, cls: h.cls, kind: 'fly', line: true, text: 'Must fly pond (far edge ' + c + '); carry unconfirmed' + unv });
+        else if (h.cls === 'water' && o.hi < h.reach && h.reach - o.hi < R.water_short_margin_yd) risks.push({ id: h.id, cls: h.cls, kind: 'short', line: true, text: 'Ends ≤' + Math.ceil(h.reach - o.hi) + ' yd short of pond' + unv });
       });
+      var cut = aim ? maxOff(ang, Math.min(o.mid * YD, dist(me, T))) : 0;
+      if (aim && cut > CUT) risks.push({ id: 'cut', cls: 'corridor', kind: 'cut', line: true, text: 'Straight line cuts the dogleg: passes up to ~' + Math.round(cut / YD) + ' yd off the playing line (trees not mapped)' });
+      if (!aim) risks.push({ id: 'corridor', cls: 'corridor', kind: 'corridor', line: true, text: 'No straight line of ~' + Math.round(o.mid) + ' yd stays in the playing corridor (dogleg; trees not mapped)' });
       risks.sort(function (x, y) { return (y.line ? 1 : 0) - (x.line ? 1 : 0); });
-      var remAt = function (y) { return Math.round(dist(along(route, y * YD), a.targetUV) / YD); };   // platform v0.4.1: from the projected landing point on the route (dogleg-aware); estimates, not outcomes
-      return Object.assign({}, o, { remaining: Math.round(rem), remLo: remAt(o.lo), remHi: remAt(o.hi), overHi: o.hi > D + 0.5, shortLo: o.lo < D - 0.5, past: o.mid > D + 0.5, risks: risks, lr: risks.filter(function (r) { return r.line; }), range: rangeTxt(o) });
+      var remAt = function (y) { return Math.round(dist(landAt(ang, y), a.targetUV) / YD); };   // v0.6: along the same straight line as the chosen aim; estimates, not outcomes
+      var sd = side(land, Lx) / YD;
+      return Object.assign({}, o, { ok: !!aim, cut: aim && cut > CUT, landOff: Math.round(sd), inFairway: fwMapped ? !!(aim && aim.inPlay) : null, fwGap: fwMapped && aim && !aim.inPlay ? Math.round(fwGap(land) / YD) : 0, remaining: Math.round(rem), remLo: remAt(o.lo), remHi: remAt(o.hi), overHi: o.hi > D + 0.5, shortLo: o.lo < D - 0.5, past: o.mid > D + 0.5, risks: risks, lr: risks.filter(function (r) { return r.line; }), range: rangeTxt(o) });
     }
     var ev = all.filter(function (o) { return !o.teeOnly || onTee; }).map(evalShot);
     var SG = cfg.preferences.short_game;
@@ -77,13 +137,15 @@
       function sc(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, remLo: e.remLo, remHi: e.remHi, overHi: e.overHi, shortLo: e.shortLo, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note }; }
       return Object.assign(base, { mode: 'short', tight: sc(tight, tNote), rough: sc(rough, rNote) });
     }
-    var maxHi = Math.max.apply(null, ev.map(function (e) { return e.hi; })), reach = D <= maxHi + R.reach_tolerance_yd;
+    if (!ev.length) return Object.assign(base, { mode: 'green', message: 'No club in your table for this position.' });
+    var maxHi = Math.max.apply(null, ev.map(function (e) { return e.hi; })), inRange = D <= maxHi + R.reach_tolerance_yd, reach = inRange && directOK;
+    var evOK = ev.filter(function (e) { return e.ok; }); if (!evOK.length) evOK = ev;
     function closest(list, yd) { return list.slice().sort(function (x, y) { return Math.abs(x.mid - yd) - Math.abs(y.mid - yd) || (y.full - x.full) || (y.mid - x.mid); })[0]; }
     function longest(list) { return list.slice().sort(function (x, y) { return y.mid - x.mid || (y.full - x.full); })[0]; }
     function waterIn(e) { return e.risks.some(function (r) { return r.cls === 'water' && r.kind === 'in'; }); }
     var attack;
-    if (reach) attack = closest(ev, D);
-    else { var dry = ev.filter(function (e) { return !waterIn(e); }); attack = longest(dry.length ? dry : ev); }
+    if (reach) attack = closest(evOK, D);
+    else { var dry = evOK.filter(function (e) { return !waterIn(e); }); attack = longest(dry.length ? dry : evOK); }
 
     var prefs = cfg.preferences.more_reliable;
     function noNew(e) { return e.lr.every(function (r) { return attack.lr.some(function (x) { return x.id === r.id; }); }); }
@@ -130,6 +192,13 @@
       if (lay.length) { var s = preferSwap(longest(lay), lay); smart = s.e; kind = 'layup';
         why = 'Ends ' + Math.floor(W.reach - smart.hi) + '+ yd short of pond' + (s.note ? ' · ' + s.note : ''); }
     }
+    // 2b. (v0.6) Attack's straight line cuts a dogleg corner: the longest club that stays near the playing line
+    if (!smart && attack.cut) {
+      var reachMax = Math.max.apply(null, ev.filter(function (e) { return !e.teeOnly; }).map(function (e) { return e.hi; })) + R.reach_tolerance_yd;
+      var nc = ev.filter(function (e) { return e !== attack && e.ok && !e.cut && !e.lr.length && e.remaining <= reachMax; });
+      if (nc.length) { var s3 = preferSwap(longest(nc), nc); smart = s3.e; kind = 'corner';
+        why = 'Plays to the corner of the dogleg: the straight line stays within ~' + Math.round(CUT / YD) + ' yd of the playing line' + (s3.note ? ' · ' + s3.note : ''); }
+    }
     // 3. Attack has a bunker risk on a reachable shot: nearest alternative with no mapped hazard in range
     if (!smart && reach && attack.lr.length) {
       var clean = ev.filter(function (e) { return e !== attack && !e.lr.length && D - e.mid <= R.alt_max_shorter_yd && e.mid <= D + R.reach_tolerance_yd; });
@@ -170,13 +239,35 @@
         var fm = fulls.filter(function (f) { return Math.abs(f.lo - smart.remaining) <= R.full_leave_tolerance_yd; }).sort(function (x, y) { return Math.abs(x.lo - smart.remaining) - Math.abs(y.lo - smart.remaining); })[0];
         why = 'Leaves ~' + smart.remaining + ': full ' + fm.club + (s2.note ? ' · ' + s2.note : ''); }
     }
+    // v0.6: an alternative must be meaningfully different: another club or swing, and either a different hazard/corridor
+    // picture, a stated preference or lay-up reason, or a remaining distance at least meaningful_gap_yd apart.
+    if (smart) {
+      var gap = R.meaningful_gap_yd != null ? R.meaningful_gap_yd : 10, sameShot = smart.club === attack.club && smart.swing === attack.swing;
+      var sameRisk = smart.lr.length === attack.lr.length && smart.lr.every(function (r) { return attack.lr.some(function (x) { return x.id === r.id; }); });
+      if (sameShot || (/^(leave|centre)$/.test(kind) && sameRisk && Math.abs(smart.remaining - attack.remaining) < gap)) smart = null;
+    }
     var same = !smart;
-    if (same) { smart = attack; kind = 'same'; why = 'Same as Attack: no better option in the data'; }
+    if (same) { smart = attack; kind = 'same'; why = 'No meaningfully different option in your table for this shot'; }
     var star = same || stratGo ? 'attack' : (kind === 'pref-tee' || kind === 'strategy' || (attack.lr.length && !smart.lr.length)) ? 'smart' : 'attack';
-    function card(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, remLo: e.remLo, remHi: e.remHi, overHi: e.overHi, shortLo: e.shortLo, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note }; }
-    return Object.assign(base, { mode: reach ? 'reach' : 'advance', same: same, kind: kind, star: star, strategy: st ? (stratGo ? 'go' : kind === 'strategy' ? 'lay up' : 'n/a') : null,
-      attack: card(attack, teeNote || (stratGo ? 'Your rule: go for it from ' + st.go_for_green_within_yd + ' or closer' + (attack.risks.length ? ' · ' : '') : '') + (attack.risks.length ? attack.risks[0].text : stratGo ? '' : 'No mapped hazard in range')),
-      smart: card(smart, why) });
+    function geoNote(e) {
+      var t = [];
+      if (!e.ok) t.push(e.risks.filter(function (r) { return r.kind === 'corridor'; })[0].text);
+      else if (e.cut && !(e.risks[0] && e.risks[0].kind === 'cut')) t.push(e.risks.filter(function (r) { return r.kind === 'cut'; })[0].text);
+      else if (Math.abs(e.landOff) >= 6) t.push('Straight line: lands ~' + Math.abs(e.landOff) + ' yd ' + (e.landOff > 0 ? 'right' : 'left') + ' of the playing line');
+      if (e.inFairway === false && e.ok && !e.past && e.remaining > 15) t.push('may finish off the mapped fairway (~' + e.fwGap + ' yd)');
+      return t.join(' · ');
+    }
+    var blockNote = inRange && !directOK ? 'Green in range only across the dogleg: the straight line leaves the playing corridor' : '';
+    if (teeNote && /Must fly/.test(teeNote) && haz.some(function (h) { return h.status !== 'verified'; })) teeNote += ' · hazard position unverified, carry not confirmed';
+    if (why && /bunker|pond/.test(why) && !/unverified/.test(why) && haz.some(function (h) { return h.status !== 'verified'; })) why += ' · hazard position unverified';
+    function withGeo(note, e) { var g = geoNote(e); return g ? (note ? note + ' · ' : '') + g : note; }
+    function card(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, remLo: e.remLo, remHi: e.remHi, overHi: e.overHi, shortLo: e.shortLo, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note, landOff: e.landOff, inFairway: e.inFairway, onLine: e.ok }; }
+    var attackNote = teeNote || (stratGo ? 'Your rule: go for it from ' + st.go_for_green_within_yd + ' or closer' + (attack.risks.length ? ' · ' : '') : '') + (attack.risks.length ? attack.risks[0].text : stratGo ? '' : 'No mapped hazard in range');
+    if (blockNote) attackNote = blockNote + ' · ' + attackNote;
+    return Object.assign(base, { mode: reach ? 'reach' : 'advance', same: same, single: same, kind: kind, star: star,
+      corridorYd: Math.round(W / YD), roughYd: Math.round(RA / YD), fairwayMapped: fwMapped, straightLine: true, directLineOK: directOK, strategy: st ? (stratGo ? 'go' : kind === 'strategy' ? 'lay up' : 'n/a') : null,
+      attack: card(attack, withGeo(attackNote, attack)),
+      smart: card(smart, same ? why : withGeo(why, smart)) });
   }
   var api = { recommend: recommend, options: options, SWING_TXT: SWING_TXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PAdvisor = api;

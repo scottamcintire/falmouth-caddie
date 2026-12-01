@@ -121,11 +121,12 @@ main{min-height:calc(100svh - 260px)}
 #advBody .rem{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;margin:2px 0}#advBody .rem strong{font-size:26px;font-weight:800;color:#fff;white-space:nowrap}#advBody .rem span{font-size:12.5px;color:#9fd8b4}
 #advBody .ac{border-top:1px solid #1f5a3b;padding:8px 0}#advBody .ac b{font-size:15px}#advBody .k{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#9fd8b4}
 #advBody .lim{color:#ffd58a;font-size:12px;margin-top:4px}
+#img.fadein{animation:imgfade .35s ease-out}@keyframes imgfade{from{opacity:.25}to{opacity:1}}
 </style>
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div><b>Falmouth <i>AI</i> Caddie</b><small>Osprey · test site</small></div>
+  <div class="brand"><div><b>Falmouth <i>AI</i> Caddie</b><small id="brandSub">Osprey · test site</small></div>
     <span style="display:flex;gap:6px;align-items:center"><button class="src" id="roundBtn">Start Round</button><button class="menubtn" id="menuBtn" aria-label="Menu">⋯</button></span></div>
   <div class="yard" id="yard">
     <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
@@ -173,6 +174,7 @@ main{min-height:calc(100svh - 260px)}
       </div>
       <div class="scstate" id="scState"></div>
       <button class="savebtn" id="sSave">Save score</button>
+      <button class="savebtn" id="sNext" style="margin-top:8px;background:#1d4f8f">Save &amp; next hole →</button>
       <div class="row" style="display:grid;grid-template-columns:1fr;gap:10px">
         <label class="fld">Tee shot<select id="fairway"><option value="">Not recorded</option><option value="hit">Fairway hit</option><option value="left">Missed left</option><option value="right">Missed right</option><option value="other">Other / recovery</option></select></label>
         <label class="fld">Pin notes<input id="pinText" type="text" placeholder="e.g. back left, above the hole"></label>
@@ -194,6 +196,8 @@ main{min-height:calc(100svh - 260px)}
 </main>
 <div class="modal" id="menuModal"><div class="sheet"><h2 style="margin-top:0">Menu</h2><div id="menuList"></div><button class="btn2" id="menuClose" style="width:100%">Close</button></div></div>
 
+<div class="modal" id="endModal"><div class="sheet"><h2 style="margin-top:0" id="endTitle">End round?</h2><p class="fine" id="endMsg"></p><div id="endBtns"></div></div></div>
+<div class="modal" id="resumeModal"><div class="sheet"><h2 style="margin-top:0">Round in progress</h2><p class="fine" id="resumeMsg"></p><button class="savebtn" id="resumeGo">Resume round</button><button class="btn2" id="resumeNew" style="width:100%;margin-top:8px">Start a new round</button><p class="fine" style="margin-bottom:0">Starting a new round keeps the saved scores of this one in history.</p></div></div>
 <div class="modal" id="teeModal"><div class="sheet">
   <h2 id="teeTitle">Start a round</h2><p class="fine" style="margin-top:0" id="teeSub">Choose your tee. White is the default; you can change it during the round.</p>
   <div id="teeList"></div>
@@ -252,7 +256,7 @@ var profileMsg='';
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}})();
 function getProfile(){try{var p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');return p&&p.schema===PROFILE_SCHEMA?p:null}catch(e){return null}}
 /* profile -> advisor settings. Course rules are the platform defaults; no course- or club-specific hole strategy is carried. */
-var ADV_RULES={reach_tolerance_yd:5,tee_radius_yd:8,corridor_yd:40,hazard_lookahead_yd:30,water_short_margin_yd:10,water_carry_margin_yd:15,layup_buffer_yd:10,full_leave_max_yd:120,full_leave_tolerance_yd:5,alt_max_shorter_yd:25,layup_max_leave_yd:60};
+var ADV_RULES={reach_tolerance_yd:5,tee_radius_yd:8,corridor_yd:40,hazard_lookahead_yd:30,water_short_margin_yd:10,water_carry_margin_yd:15,layup_buffer_yd:10,full_leave_max_yd:120,full_leave_tolerance_yd:5,alt_max_shorter_yd:25,layup_max_leave_yd:60,corridor_half_yd:15,rough_allowance_yd:10,dogleg_cut_yd:10,meaningful_gap_yd:10,side_tolerance_pct:7,side_tolerance_min_yd:8};   // v0.6 straight-line model (BL-052)
 function advisorConfig(p){if(!p)return null;var pr=p.preferences||{},sg=pr.short_game||null;
   return {version:1,holes:C.flyover_holes,distances_confirmed_as:p.distances_are||'typical playing yards',
     clubs:p.clubs.map(function(c){return {name:c.name,quarter:c.quarter,half:c.half,three_quarter:c.three_quarter,controlled:c.controlled,full:c.full,tee_only:!!c.tee_only}}),
@@ -277,13 +281,16 @@ function renderAdvisor(n,hd,r){
   function remTxt(c){var lo=Math.min(c.remLo,c.remHi),hi=Math.max(c.remLo,c.remHi),main=c.past?'≈'+c.remaining+' yd past':'≈'+c.remaining+' yd left',
       spread=c.remLo===c.remHi?'':c.overHi&&c.shortLo?'range: from '+c.remLo+' yd short to '+c.remHi+' yd past':c.overHi?'range: '+c.remLo+'–'+c.remHi+' yd past':lo===hi?'':'range: '+lo+'–'+hi+' yd left';
     return '<div class="rem"><strong>'+main+'</strong><span>'+(spread?spread+' · ':'')+'estimate</span></div>'}
-  function card(c,label){return '<div class="ac"><div class="k">'+label+'</div><b>'+escH(c.club)+' · '+escH(PAdvisor.SWING_TXT[c.swing]||c.swing)+'</b> — typical '+escH(c.range)+remTxt(c)+escH(c.note||'')+(c.risks&&c.risks.length?'<br>⚠ '+escH(c.risks.join(' · ')):'')+'</div>'}
+  function card(c,label){return '<div class="ac"><div class="k">'+label+'</div><b>'+escH(c.club)+' · '+escH(PAdvisor.SWING_TXT[c.swing]||c.swing)+'</b> — typical '+escH(c.range)+remTxt(c)+escH(c.note||'')+(function(){var rk=(c.risks||[]).filter(function(t){return (c.note||'').indexOf(t)<0});return rk.length?'<br>⚠ '+escH(rk.join(' · ')):''})()+'</div>'}   // v0.6: a warning already in the note is not repeated
   var tgt='<button class="advx" aria-label="Close club advice">×</button><div class="k" style="padding-top:6px">TO GREEN CENTRE '+r.center+' YD</div>';
   $('advCell2').hidden=false;
   if(a.mode==='green'){$('advL1').textContent=/putt/i.test(a.message)?'ON THE GREEN':'SHORT';$('advC1').textContent=/putt/i.test(a.message)?'Putt':'Inside '+a.message.match(/\d+/)[0]+' yd';$('advCell2').hidden=true;
     $('advBody').innerHTML=tgt+'<div class="ac">'+escH(a.message)+'</div>';return}
   if(a.mode==='short'){$('advL1').textContent='TIGHT LIE';$('advC1').textContent=shotAbbr(a.tight);$('advL2').textContent='ROUGH';$('advC2').textContent=shotAbbr(a.rough);
     $('advBody').innerHTML=tgt+card(a.tight,'TIGHT LIE')+card(a.rough,'ROUGH')+'<div class="lim">'+lim+' Pick the card for your lie.</div>';return}
+  lim+=' Shots are modelled as straight lines that must stay within '+a.corridorYd+' yd of the playing line or '+a.roughYd+' yd of the mapped fairway; trees and rough are not mapped.'+(a.fairwayMapped?'':' Fairway not mapped on this hole: only the playing-line corridor is used.');
+  if(a.single){$('advL1').textContent='RECOMMENDED';$('advC1').textContent=shotAbbr(a.attack);$('advCell2').hidden=true;   // v0.6: one recommendation, never two identical cards
+    $('advBody').innerHTML=tgt+card(a.attack,'RECOMMENDED')+'<div class="ac">'+escH(a.smart.note)+'</div><div class="lim">'+lim+(a.basis==='hazard-checked'?'':' Advice is distance-based.')+'</div>';return}
   var st=function(k){return a.star===k?' ★':''};
   $('advL1').textContent='ATTACK'+st('attack');$('advC1').textContent=shotAbbr(a.attack);$('advL2').textContent='PLAY SMART'+st('smart');$('advC2').textContent=shotAbbr(a.smart);
   $('advBody').innerHTML=tgt+card(a.attack,'ATTACK'+st('attack'))+card(a.smart,'PLAY SMART'+st('smart'))+'<div class="lim">'+lim+(a.basis==='hazard-checked'?'':' Advice is distance-based.')+'</div>';
@@ -300,12 +307,12 @@ function loadHole(n,cb){
   if(C.flyover_holes.indexOf(n)<0){cb(null);return}
   if(HD[n]){cb(HD[n]);return}
   var sc=document.createElement('script');sc.src='holes/hole'+String(n).padStart(2,'0')+'.js';
-  sc.onload=function(){var D=PLAYHOLES[n],h=new PGeo.Hole(D.hole,D.features),T=new PGeo.Terrain(D.terrain),v={tee:D.views.tee,approach:D.views.approach};
-    v.tee.V=new PGeo.View(v.tee,T);v.approach.V=new PGeo.View(v.approach,T);
+  sc.onload=function(){var D=PLAYHOLES[n],h=new PGeo.Hole(D.hole,D.features),T=new PGeo.Terrain(D.terrain),v={tee:D.views.tee,approach:D.views.approach};if(D.views.mid)v.mid=D.views.mid;   // v0.8 mid-range view (BL-057), only where rendered
+    v.tee.V=new PGeo.View(v.tee,T);v.approach.V=new PGeo.View(v.approach,T);if(v.mid)v.mid.V=new PGeo.View(v.mid,T);
     var A={};D.features.features.forEach(function(f){A[f.properties.id]=f.properties.assignment||'source'});
     var tees=D.hole.tees.map(function(t){var f=h.feats.filter(function(x){return x.id===t.feature_id})[0];var uv=PGeo.centroid(f.uv);return {id:t.feature_id,sets:t.tee_sets,yards:t.measured_yards,candidate:A[t.feature_id]!=='source',uv:uv,ll:h.frame.toLonLat(uv[0],uv[1])}});
     (D.hole.tee_positions||[]).forEach(function(t){tees.push({id:t.id,sets:[t.tee_set],yards:t.measured_yards,candidate:false,owner:true,uv:h.frame.toUV(t.lonlat[0],t.lonlat[1]),ll:t.lonlat})});
-    HD[n]={D:D,hole:h,views:v,tees:tees};HD[n].appYd=approachSwitchYd(n,HD[n]);cb(HD[n])};
+    HD[n]={D:D,hole:h,views:v,tees:tees};HD[n].appYd=approachSwitchYd(n,HD[n]);HD[n].midYd=midSwitchYd(n,HD[n]);cb(HD[n])};
   sc.onerror=function(){cb(null)};document.head.appendChild(sc);
 }
 /* v0.3.3 per-hole automatic Approach switch: the farthest straight-line centre yardage at which a golfer on the playing
@@ -318,6 +325,14 @@ function approachSwitchYd(n,hd){
   for(var y=220;y>=40;y--){var ll=course.alongFromGreen(n,y);if(!ll)continue;var uv=h.frame.toUV(ll[0],ll[1]),m=v.V.project(uv[0],uv[1]);
     if(m&&m[0]>=0.05*v.width&&m[0]<=0.95*v.width&&m[1]>=0&&m[1]<=0.95*v.height){var r=course.readout(n,ll,'sim',null,null);return r&&r.onCourse?Math.min(200,Math.floor(r.center/5)*5):200}}
   return 100}
+/* v0.8 (BL-057) mid-range view: the farthest straight-line centre yardage (to 230, in 5 yd steps) at which a golfer on the
+   playing line appears inside the mid picture with 5% side margins and the bottom 14% kept clear (advisor bar). Null without a mid view. */
+function midSwitchYd(n,hd){
+  var v=hd.views.mid,h=hd.hole;if(!v)return null;
+  for(var y=260;y>=60;y--){var ll=course.alongFromGreen(n,y);if(!ll)continue;var r=course.readout(n,ll,'sim',null,null);if(!r||!r.onCourse||r.center>230)continue;
+    if(midCovers(hd,h.frame.toUV(ll[0],ll[1])))return Math.floor(r.center/5)*5}
+  return null}
+function midCovers(hd,uv,loose){var v=hd.views.mid,m=v&&v.V.project(uv[0],uv[1]);return !!m&&m[0]>=0.05*v.width&&m[0]<=0.95*v.width&&m[1]>=0.03*v.height&&m[1]<=(loose?0.95:0.86)*v.height}   // bottom 14% kept clear: the advisor bar sits there
 /* Mapped tee for a scorecard tee on a hole: the tee box listing that tee set (closest to its card yardage if several).
    Never invents one: returns null when the tee set is not mapped. */
 function mappedTee(hd,tee,n){
@@ -383,8 +398,16 @@ function renderFly(){
     /* v0.3.2: inside 100 yd the hole is played on the Approach image. A Flyover left over from the button (or a used-up
        200 yd transition) moves to Approach once; only a Flyover chosen from the menu stays. One-way: never back. */
     if(S.near&&S.vstate==='fly'&&!S.flyPinned&&((S.mode==='live'&&S.gk==='live')||(S.mode==='sim'&&S.simActive))){S.vstate='approach';S.autoDone=true;renderHeader()}
-    S.view=S.vstate==='approach'?'approach':'tee';
-    var v=hd.views[S.view];$('img').src=v.image;
+    /* v0.8 (BL-057): inside the hole's mid-range coverage the Flyover state shows the mid picture automatically (no new
+       control): from hd.midYd in (10 yd hysteresis so GPS jitter cannot flicker), while the golfer is inside the picture.
+       The menu's Full Flyover always shows the whole hole; the Approach switch is unchanged. */
+    var useMid=false;
+    if(S.vstate!=='approach'&&hd.views.mid&&hd.midYd&&!S.flyPinned&&S.me&&r&&r.onCourse&&!S.offCourse){var lim=hd.midYd+(S.midOn?10:0);useMid=r.center<=lim&&midCovers(hd,me,S.midOn)}
+    S.midOn=useMid;
+    var prevView=S.view;S.view=S.vstate==='approach'?'approach':useMid?'mid':'tee';
+    var v=hd.views[S.view];
+    if(prevView!==S.view||$('img').getAttribute('src')!==v.image){S.box=null;if(zoomAnim)cancelAnimationFrame(zoomAnim),zoomAnim=null;var im=$('img');im.classList.remove('fadein');void im.offsetWidth;im.classList.add('fadein')}   // v0.7: a new picture fades in from its own frame
+    $('img').src=v.image;
     $('stage').style.setProperty('--ar',v.width+'/'+v.height);
     var zb=zoomTarget(n,hd,v,me,r);
     if(!S.me||S.offCourse){applyBox(v,null);$('ov').innerHTML='';$('haz').innerHTML=S.offCourse?'':'<table><tr><td>Start GPS or pick a simulated position to see hazard yardages.</td></tr></table>'}
@@ -406,8 +429,27 @@ function renderFly(){
    the zoom only moves when the smoothed target changes by more than ZOOM_STEP (GPS jitter / standing still = no change). */
 var DEV=/[?&]dev=1\b/.test(location.search);
 var ZOOM_HOLES=C.flyover_holes, ZOOM_STEP=0.1;   // every hole with a flyover (approved on Hole 2, 17 Nov 2026)
+/* v0.7 (BL-051) progressive Flyover crop, per course (C.flyover_crop_holes; Hole 9 only for now): from about 200 yd the
+   approved Flyover picture is cropped by the nearest-green-edge yardage (PFly.cropFor), framed so the golfer, the whole
+   green and the hazards ahead up to just past the green stay inside (PFly.frameBox). Same smoothing as the Approach zoom
+   (live GPS smoothed, simulation at once). A Flyover chosen from the menu (full Flyover) is never cropped. */
+var CROP_HOLES=C.flyover_crop_holes||[];
+function midRelVert(me,q){   // BL-057: mid picture keeps in frame only the hazard outline ahead of the golfer and within 40 m of the line to the green centre (a long creek or pond must not hold the zoom at 1.0)
+  var gx=-me[0],gy=-me[1],L=Math.hypot(gx,gy);if(L<1)return true;var ux=gx/L,uy=gy/L,dx=q[0]-me[0],dy=q[1]-me[1],t=dx*ux+dy*uy,lat=Math.abs(-dx*uy+dy*ux);return t>=-5&&t<=L+30&&lat<=40}
+function flyCrop(n,hd,v,me,r){
+  if(!(S.view==='mid'||(S.view==='tee'&&CROP_HOLES.indexOf(n)>=0))||S.flyPinned||!S.me||!r||!r.onCourse){return null}
+  var key=n+'|'+S.view+'|'+S.mode,ey=edgeYards(n,S.me),sched=S.view==='mid'?PFly.midZoomFor:PFly.cropFor;
+  if(!S.zoom||S.zoom.key!==key||S.mode==='sim')S.zoom={key:key,yd:ey,z:sched(ey)};
+  else{S.zoom.yd+=0.35*(ey-S.zoom.yd);var zt=sched(S.zoom.yd);if(Math.abs(zt-S.zoom.z)>ZOOM_STEP||(zt===1&&S.zoom.z!==1))S.zoom.z=zt}
+  if(S.zoom.z<=1)return null;
+  var h=hd.hole,P=function(uv){return v.V.project(uv[0],uv[1])},pts=[P(me)].concat(h.green.map(P));
+  if(!pts[0])return null;   // golfer not in front of the camera: whole picture
+  h.hazards(me,{corridor_m:RULE.corridor_m,max:Infinity}).forEach(function(z){if(z.reach/0.9144<=250&&z.carry/0.9144<=r.center+30){var f=h.feats.filter(function(x){return x.id===z.id})[0];if(f)f.uv.forEach(function(q){if(S.view!=='mid'||midRelVert(me,q))pts.push(P(q))})}});
+  return PFly.frameBox(v.width,v.height,S.zoom.z,pts,0.1,0.1);
+}
 function zoomTarget(n,hd,v,me,r){
-  if(ZOOM_HOLES.indexOf(n)<0||!S.me||!r||!r.onCourse||S.view!=='approach'){S.zoom=null;return null}   // v0.3.2: progressive zoom on the Approach image only; Flyover always shows the whole hole
+  if(S.view==='mid'||(S.view==='tee'&&CROP_HOLES.indexOf(n)>=0)){var fb=flyCrop(n,hd,v,me,r);if(!fb&&S.zoom&&/\|(tee|mid)\|/.test(S.zoom.key)&&(S.flyPinned||!S.me))S.zoom=null;return fb}
+  if(ZOOM_HOLES.indexOf(n)<0||!S.me||!r||!r.onCourse||S.view!=='approach'){S.zoom=null;return null}   // v0.3.2: progressive zoom on the Approach image only; Flyover always shows the whole hole (v0.7: except the crop holes)
   var key=n+'|'+S.view+'|'+S.mode;   // a new hole, view or source (simulated/live) starts fresh
   var ey=edgeYards(n,S.me);   // nearest green edge (not the centre)
   if(!S.zoom||S.zoom.key!==key||S.mode==='sim')S.zoom={key:key,yd:ey,z:PFly.zoomFor(ey)};   // simulated jumps apply at once
@@ -505,9 +547,23 @@ var gps=new K.Gps(store,{
 function updWake(){}
 /* ---------- v0.3.0 round control and menu */
 function startGps(){S.gk='warn';gps.start();render()}
-function endRound(){if(!R)return;if(!confirm('End this round? It is saved to round history on this phone and GPS stops.'))return;
-  var H=store.get('history')||[];R.finished=new Date().toISOString();H.push(R);store.set('history',H);S.pvHole=R.hole;R=null;store.remove('round');
-  if(gps.wanted())gps.stop(true);S.mode='off';S.me=null;S.acc=null;S.gk='off';S.simActive=false;setStatus('','');toast('Round saved. GPS off.');setTab('fly')}
+function scoredCount(r){return r.holes.filter(function(h){return h.strokes!=null}).length}
+function finishRound(note){var H=store.get('history')||[];R.finished=new Date().toISOString();if(note)R.note=note;H.push(R);store.set('history',H);S.pvHole=R.hole;R=null;store.remove('round');
+  if(gps.wanted())gps.stop(true);S.mode='off';S.me=null;S.acc=null;S.gk='off';S.simActive=false;setStatus('','');S.pend=null;setTab('fly')}
+// v0.5.0: End Round is an in-app sheet. Saved scores always go to history; an unsaved change on this hole can be saved first, never silently dropped.
+function openEnd(){if(!R)return;var n=hole(),p=pend(),k=scoredCount(R),shown=p.strokes==null?PARS[n-1]:p.strokes,B=[];
+  $('endTitle').textContent='End round?';
+  $('endMsg').textContent=k+' of 18 holes have a saved score. The round is kept in history on this phone, and GPS stops.'+(p.dirty?' Hole '+n+' has an unsaved change ('+shown+').':'');
+  if(p.dirty)B.push(['save','Save Hole '+n+' score ('+shown+') and end round','savebtn']);
+  B.push(['end',p.dirty?'End without saving Hole '+n:'End round','btn2']);B.push(['cancel','Cancel','btn2']);
+  $('endBtns').innerHTML=B.map(function(b){return '<button class="'+b[2]+'" data-e="'+b[0]+'" style="width:100%;margin-top:8px">'+b[1]+'</button>'}).join('');$('endModal').classList.add('open')}
+$('endBtns').addEventListener('click',function(e){var b=e.target.closest('button[data-e]');if(!b)return;$('endModal').classList.remove('open');
+  if(b.dataset.e==='save'){saveCurrentScore();finishRound();toast('Score saved, round saved. GPS off.')}else if(b.dataset.e==='end'){finishRound();toast('Round saved. GPS off.')}});
+function endRound(){openEnd()}
+// v0.5.0: an interrupted round is never resumed silently or discarded: the golfer chooses; a new round archives the old one with its scores
+function openResume(){if(!R)return;var k=scoredCount(R);$('resumeMsg').textContent='Hole '+R.hole+' · '+R.tee+' tee · '+k+' of 18 holes saved'+(R.date?' · '+R.date:'')+'.';$('resumeModal').classList.add('open')}
+$('resumeGo').onclick=function(){$('resumeModal').classList.remove('open')};
+$('resumeNew').onclick=function(){$('resumeModal').classList.remove('open');if(R){if(scoredCount(R)>0)finishRound('replaced by a new round; scores kept');else{R=null;store.remove('round');if(gps.wanted())gps.stop(true);S.mode='off';S.me=null;S.acc=null;S.gk='off';setStatus('','')}}render();openTee('start')};
 function menuItems(){var L=[];
   if(S.simActive)L.push(['exitsim','Exit simulation']);
   if(R&&!S.simActive&&!gps.wanted())L.push(['gps','Turn GPS back on']);
@@ -554,7 +610,7 @@ function renderScore(){
   var p=pend(),shown=p.strokes==null?PARS[n-1]:p.strokes,unsaved=p.dirty||h.strokes==null;
   $('strokes').textContent=shown;$('strokes').classList.toggle('pend',unsaved);$('putts').textContent=p.putts==null?'—':p.putts;$('putts').classList.toggle('pend',p.dirty);
   $('scState').className='scstate '+(unsaved?'pend':'saved');$('scState').textContent=p.dirty?'UNSAVED CHANGE — tap Save':h.strokes==null?'NOT RECORDED — par shown; tap Save to record':'SAVED ✓';
-  $('sSave').textContent=unsaved?'Save score: '+shown+(p.putts!=null?' · '+p.putts+' putts':''):'Saved ✓';$('sSave').classList.toggle('done',!unsaved);
+  $('sSave').textContent=unsaved?'Save score: '+shown+(p.putts!=null?' · '+p.putts+' putts':''):'Saved ✓';$('sSave').classList.toggle('done',!unsaved);$('sNext').textContent=n<18?'Save & next hole →':'Save & finish round';
   if(document.activeElement!==$('notes'))$('notes').value=h.notes||'';if(document.activeElement!==$('pinText'))$('pinText').value=h.pin||'';$('fairway').value=h.fairway||'';
   var t=K.totals(R,PARS);$('tStrokes').textContent=t.strokes==null?'—':t.strokes;$('tPar').textContent=t.toPar;$('tPutts').textContent=t.putts;$('tFw').textContent=t.fairways;
   function sum(a,b){var x=K.totals(R,PARS,a,b),y=0;for(var i=a-1;i<b;i++)y+=yds[i];var p=0;for(i=a-1;i<b;i++)p+=PARS[i];var pu=0,any=false;for(i=a-1;i<b;i++)if(R.holes[i].putts!=null){pu+=R.holes[i].putts;any=true}
@@ -578,8 +634,11 @@ function adj(f,d){var p=pend(),n=hole(),v;
   if(f==='strokes')v=Math.max(1,(p.strokes==null?PARS[n-1]:p.strokes)+d);else v=p.putts==null?(d>0?2:1):Math.max(0,p.putts+d);
   p[f]=v;p.dirty=true;renderScore()}
 $('sPlus').onclick=function(){adj('strokes',1)};$('sMinus').onclick=function(){adj('strokes',-1)};$('pPlus').onclick=function(){adj('putts',1)};$('pMinus').onclick=function(){adj('putts',-1)};
-$('sSave').onclick=function(){var p=pend(),n=hole(),h=R.holes[n-1];h.strokes=p.strokes==null?PARS[n-1]:p.strokes;h.putts=p.putts;saveRound();
-  S.pend=null;toast('Hole '+n+' saved: '+h.strokes+(h.putts!=null?' · '+h.putts+' putts':''));render()};
+function saveCurrentScore(){var p=pend(),n=hole(),h=R.holes[n-1];h.strokes=p.strokes==null?PARS[n-1]:p.strokes;h.putts=p.putts;saveRound();S.pend=null;
+  toast('Hole '+n+' saved: '+h.strokes+(h.putts!=null?' · '+h.putts+' putts':''));return n}
+$('sSave').onclick=function(){saveCurrentScore();render()};
+// v0.5.0 Save & Next Hole: save, then the next hole opens on Flyover (GPS untouched); on Hole 18 offer End Round instead
+$('sNext').onclick=function(){if(!R)return;var n=saveCurrentScore();if(n<18){goHole(n+1,true);setTab('fly')}else openEnd()};
 $('fairway').onchange=function(e){R.holes[hole()-1].fairway=e.target.value;saveRound();renderScore()};
 $('notes').oninput=function(e){R.holes[hole()-1].notes=e.target.value;saveRound()};
 $('pinText').oninput=function(e){R.holes[hole()-1].pin=e.target.value;saveRound()};
@@ -588,7 +647,7 @@ function download(name,text){var url=URL.createObjectURL(new Blob([text],{type:'
 function roundCSV(r){var src=card.source(r.tee);return K.csv(r,PARS,card.yards(r.tee),src==='provisional'?'newer card (provisional)':'published card')}
 $('export').onclick=function(){download('falmouth_round_'+R.date+'.csv',roundCSV(R))};
 $('history').addEventListener('click',function(e){var b=e.target.closest('button[data-h]');if(!b)return;var r=(store.get('history')||[])[+b.dataset.h];if(r)download('falmouth_round_'+r.date+'.csv',roundCSV(r))});
-$('finish').onclick=endRound;   // v0.3.0: End Round saves the round and stops GPS
+$('finish').onclick=openEnd;   // v0.3.0: End Round saves the round and stops GPS
 
 // ---------- tee choice (start of round / during the round); persisted in V3 prefs
 var teeMode='start',teePick=null;
@@ -614,7 +673,7 @@ $('cardBtn').onclick=function(){openTee(R?'change':'start')};$('teeBtn2').onclic
 
 // ---------- holes / tabs
 function goHole(n,manual){if(n<1||n>18)return;if(S.pend&&S.pend.dirty)toast('Unsaved score for Hole '+S.pend.n+' not recorded.');S.pend=null;if(R){R.hole=n;saveRound()}else S.pvHole=n;S.target=null;
-  S.viewManual=false;S.autoDone=false;S.vstate='fly';S.zoom=null;S.flyPinned=false;S.near=false;S.advOpen=false;   // v0.3.0: a new hole opens on Flyover and re-arms the one automatic transition
+  S.viewManual=false;S.autoDone=false;S.vstate='fly';S.zoom=null;S.midOn=false;S.flyPinned=false;S.near=false;S.advOpen=false;   // v0.3.0: a new hole opens on Flyover and re-arms the one automatic transition
   if(S.simActive){S.me=null}   // simulation restarts at the selected tee of the new hole (if mapped)
   if(S.tab==='score')render();else setTab('fly')}
 $('prev').onclick=function(){goHole(hole()-1,true)};$('next').onclick=function(){goHole(hole()+1,true)};
@@ -633,11 +692,13 @@ $('fine').innerHTML='Course map unverified — confirm hazards on the course. Ma
  'Course outlines are from OpenStreetMap and are <b>unverified</b> (hazards labelled UNVERIFIED until checked). Woods are illustrative. '+
  '</details>';
 updWake();
-window.__play={getProfile:getProfile,advisorConfig:advisorConfig,ADVS:ADVS,cycleView:cycleView,enterSim:enterSim,exitSim:exitSim,endRound:endRound,openMenu:openMenu,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
+window.__play={CROP_HOLES:CROP_HOLES,midRelVert:midRelVert,getProfile:getProfile,advisorConfig:advisorConfig,ADVS:ADVS,cycleView:cycleView,enterSim:enterSim,exitSim:exitSim,endRound:endRound,finishRound:finishRound,openResume:openResume,openMenu:openMenu,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
   fix:function(lon,lat,acc){gps.setWanted(true);gps.fix({coords:{longitude:lon,latitude:lat,accuracy:acc==null?5:acc}})}};
 if(!R&&gps.wanted())gps.stop(true);   // v0.3.0: GPS is off unless a round is in progress (an active round resumes as before)
 gps.attach();
 render();
+$('brandSub').textContent='Osprey · test site · v'+(C.app_version||'?');
+if(R)openResume();
 if(profileMsg)toast(profileMsg);
 })();
 </script>

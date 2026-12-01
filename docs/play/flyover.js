@@ -114,6 +114,39 @@
     return { x: x, y: y, w: w, h: h, z: zz };
   }
   function posText(p) { return { across: 'crosses your line', 'green-front': 'front of green', 'green-back': 'behind green', 'green-left': 'left of green', 'green-right': 'right of green', 'green-front-left': 'front-left of green', 'green-front-right': 'front-right of green', 'green-back-left': 'back-left', 'green-back-right': 'back-right', L: 'left', R: 'right' }[p] || p; }
-  var api = { overlay: overlay, layout: layout, posText: posText, yd: yd, zoomFor: zoomFor, zoomBox: zoomBox };
+  /* Platform v0.7 (BL-051) progressive Flyover crop (no new imagery): magnification by the NEAREST GREEN EDGE yardage,
+     starting near 200 yd and capped at FLY_CROP_PTS' last value; frameBox then shrinks it as needed so every point
+     (golfer, green outline, relevant hazards) stays inside the frame with a margin. Enabled per course (COURSE.flyover_crop_holes). */
+  var FLY_CROP_PTS = [[195, 1], [170, 1.25], [145, 1.55], [120, 1.85], [95, 2.1]];
+  function cropFor(yards) {
+    if (yards == null || !isFinite(yards)) return 1;
+    var P = FLY_CROP_PTS, y = Math.max(0, yards);
+    if (y >= P[0][0]) return 1;
+    if (y <= P[P.length - 1][0]) return P[P.length - 1][1];
+    for (var i = 1; i < P.length; i++) if (y >= P[i][0]) { var a = P[i - 1], b = P[i], t = (a[0] - y) / (a[0] - b[0]); t = t * t * (3 - 2 * t); return a[1] + (b[1] - a[1]) * t; }
+    return 1;
+  }
+  /* v0.8 (BL-057) mid-range picture zoom by nearest green edge: whole picture near 200 yd, up to 1.6x by the Approach
+     switch (~100 yd); frameBox keeps golfer, green and hazards in frame. */
+  var MID_ZOOM_PTS = [[185, 1], [150, 1.2], [120, 1.4], [95, 1.6]];
+  function midZoomFor(yards) {
+    if (yards == null || !isFinite(yards)) return 1;
+    var P = MID_ZOOM_PTS, y = Math.max(0, yards);
+    if (y >= P[0][0]) return 1;
+    if (y <= P[P.length - 1][0]) return P[P.length - 1][1];
+    for (var i = 1; i < P.length; i++) if (y >= P[i][0]) { var a = P[i - 1], b = P[i], t = (a[0] - y) / (a[0] - b[0]); t = t * t * (3 - 2 * t); return a[1] + (b[1] - a[1]) * t; }
+    return 1;
+  }
+  function frameBox(W, H, z, pts, mx, my) {   // mx/my: fraction of the frame kept clear at each side / top-bottom
+    pts = pts.filter(function (p) { return p && isFinite(p[0]) && isFinite(p[1]); }); if (!pts.length) return null;
+    mx = mx == null ? 0.12 : mx; my = my == null ? 0.12 : my;
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }),
+        x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var need = Math.max((x1 - x0) / (W * (1 - 2 * mx)), (y1 - y0) / (H * (1 - 2 * my)));
+    var zz = Math.max(1, Math.min(z, need > 0 ? 1 / need : z)), w = W / zz, h = H / zz;
+    var x = Math.max(0, Math.min(W - w, (x0 + x1) / 2 - w / 2)), y = Math.max(0, Math.min(H - h, (y0 + y1) / 2 - h / 2));
+    return { x: x, y: y, w: w, h: h, z: zz };
+  }
+  var api = { overlay: overlay, layout: layout, posText: posText, yd: yd, zoomFor: zoomFor, zoomBox: zoomBox, cropFor: cropFor, midZoomFor: midZoomFor, frameBox: frameBox, FLY_CROP_PTS: FLY_CROP_PTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PFly = api;
 })(this);
