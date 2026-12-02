@@ -239,6 +239,48 @@
         var fm = fulls.filter(function (f) { return Math.abs(f.lo - smart.remaining) <= R.full_leave_tolerance_yd; }).sort(function (x, y) { return Math.abs(x.lo - smart.remaining) - Math.abs(y.lo - smart.remaining); })[0];
         why = 'Leaves ~' + smart.remaining + ': full ' + fm.club + (s2.note ? ' · ' + s2.note : ''); }
     }
+    // 6. (platform v0.9, golfer-specific) approach-layup rule from the golfer's PROFILE (preferences.approach_layup): for an
+    // approach longer than min_distance_yd, ALWAYS evaluate a distinct PLAY SMART lay-up, reachable green or not, and
+    // without needing a mapped hazard. Full swings only. A lay-up must be meaningfully shorter than Attack, stay on the
+    // playing line (dogleg-aware), have no mapped hazard in range, and finish on the mapped fairway when one is mapped.
+    // Ranking: avoided clubs and avoided leave-distances last; then a desirable remaining distance (a full swing of a
+    // highly preferred club, then of a preferred club); then club preference; then the longer lay-up. If nothing
+    // viable remains, say why; never invent one. Not a universal rule: with no approach_layup in the profile nothing changes.
+    var AL = cfg.preferences.approach_layup, layupRule = null;
+    if (AL && AL.enabled !== false && AL.min_distance_yd != null && D > AL.min_distance_yd && !(onTee && a.par > 3)) {
+      var gap6 = R.meaningful_gap_yd != null ? R.meaningful_gap_yd : 10, tol6 = R.full_leave_tolerance_yd != null ? R.full_leave_tolerance_yd : 5;
+      var hp6 = AL.highly_preferred || [], pf6 = AL.preferred || [], av6 = AL.avoid_unless_necessary || [];
+      var fullRng = function (name) { var c = cfg.clubs.filter(function (x) { return x.name === name; })[0], d = c && c.full; return d == null ? null : Array.isArray(d) ? d : [d, d]; };
+      var near6 = function (list, rem) { return list.some(function (nm) { var r = fullRng(nm); return r && rem >= r[0] - tol6 && rem <= r[1] + tol6; }); };
+      var steps = [], pool = ev.filter(function (e) { return e.full && !(e.club === attack.club && e.swing === attack.swing); });
+      var stage = function (label, fn) { if (pool.length) { pool = pool.filter(fn); if (!pool.length) layupRule = layupRule || label; } };
+      stage('No full-swing club in your table is meaningfully shorter than the attack shot.', function (e) { return e.remaining >= attack.remaining + gap6 && e.remaining > 0; });
+      stage('Every shorter full swing leaves the playing corridor (dogleg; trees not mapped).', function (e) { return e.ok && !e.cut; });
+      stage('Every shorter full swing has a mapped hazard in range.', function (e) { return !e.risks.length; });
+      stage('Every shorter full swing finishes off the mapped fairway.', function (e) { return e.inFairway !== false; });
+      if (pool.length) {
+        // Balanced score in yards (lower is better): the yards still left (so no unnecessary extra strokes) plus small penalties:
+        // club preference (highly preferred 0, preferred 6, other 12), a remaining distance that is not comfortable
+        // (+15), an avoided club (+40) and a leave that matches an avoided club's distance (+25). A comfortable remaining
+        // distance is a full swing of a highly preferred or preferred club, or any wedge swing in the table (full <= 110).
+        var tier = function (e) { return hp6.indexOf(e.club) >= 0 ? 0 : pf6.indexOf(e.club) >= 0 ? 1 : 2; };
+        var wedgeNear = function (rem) { return cfg.clubs.some(function (c) { return c.full != null && (Array.isArray(c.full) ? c.full[1] : c.full) <= 110 && ['quarter', 'half', 'three_quarter', 'controlled', 'full'].some(function (sw) { var d = c[sw]; if (d == null) return false; var lo = Array.isArray(d) ? d[0] : d, hi = Array.isArray(d) ? d[1] : d; return rem >= lo - tol6 && rem <= hi + tol6; }); }); };
+        var rtier = function (e) { return near6(hp6, e.remaining) ? 0 : near6(pf6, e.remaining) ? 1 : wedgeNear(e.remaining) ? 3 : 2; };   // 3 = comfortable wedge distance
+        var score = function (e) { var t = tier(e), r = rtier(e); return e.remaining + [0, 6, 12][t] + (r === 2 ? 15 : 0) + (av6.indexOf(e.club) >= 0 ? 40 : 0) + (near6(av6, e.remaining) ? 25 : 0); };
+        var key = function (e) { return [av6.indexOf(e.club) >= 0 ? 1 : 0, score(e), -e.mid]; };
+        pool.sort(function (x, y) { var kx = key(x), ky = key(y); for (var i = 0; i < kx.length; i++) if (kx[i] !== ky[i]) return kx[i] - ky[i]; return 0; });
+        var pl = pool[0], kk = key(pl), rt = rtier(pl);
+        var viaClub = hp6.indexOf(pl.club) >= 0 ? 'your highly preferred ' + pl.club : pf6.indexOf(pl.club) >= 0 ? 'your preferred ' + pl.club : 'a comfortable full ' + pl.club;
+        var nmIn = function (list) { return list.filter(function (nm) { var r = fullRng(nm); return r && pl.remaining >= r[0] - tol6 && pl.remaining <= r[1] + tol6; })[0]; };
+        var viaRem = rt === 0 ? ', leaving a full ' + nmIn(hp6) : rt === 1 ? ', leaving a full ' + nmIn(pf6) : rt === 3 ? ', leaving a comfortable wedge distance' : '';
+        var prior = smart, priorKind = kind, priorWhy = why;   // a hazard- or dogleg-driven lay-up that is the same shot keeps its more specific reason
+        smart = pl; kind = 'layup-pref'; layupRule = null;
+        why = 'Your approach lay-up rule (over ' + AL.min_distance_yd + ' yd): ' + viaClub + viaRem + ' · leaves ~' + pl.remaining + ' yd' + (attack.lr.length ? '' : ' · no mapped hazard needed') +
+              (kk[0] ? ' · ' + pl.club + ' is a club you avoid; used only because nothing else fits' : near6(av6, pl.remaining) ? ' · leaves a ' + av6.join('/') + ' distance you avoid; nothing better fits' : '') + ' · not a guarantee';
+        if (prior && prior.club === pl.club && prior.swing === pl.swing && priorKind !== 'pref' && priorKind !== 'avoid' && priorKind !== 'centre' && priorKind !== 'leave') { kind = priorKind; why = priorWhy + ' · also your approach lay-up rule (over ' + AL.min_distance_yd + ' yd): ' + viaClub + viaRem; }
+      } else if (!layupRule) layupRule = 'No full-swing lay-up fits your rules.';
+      layupRule = layupRule ? { applies: true, found: false, threshold: AL.min_distance_yd, reason: layupRule } : { applies: true, found: true, threshold: AL.min_distance_yd };
+    }
     // v0.6: an alternative must be meaningfully different: another club or swing, and either a different hazard/corridor
     // picture, a stated preference or lay-up reason, or a remaining distance at least meaningful_gap_yd apart.
     if (smart) {
@@ -265,7 +307,7 @@
     var attackNote = teeNote || (stratGo ? 'Your rule: go for it from ' + st.go_for_green_within_yd + ' or closer' + (attack.risks.length ? ' · ' : '') : '') + (attack.risks.length ? attack.risks[0].text : stratGo ? '' : 'No mapped hazard in range');
     if (blockNote) attackNote = blockNote + ' · ' + attackNote;
     return Object.assign(base, { mode: reach ? 'reach' : 'advance', same: same, single: same, kind: kind, star: star,
-      corridorYd: Math.round(W / YD), roughYd: Math.round(RA / YD), fairwayMapped: fwMapped, straightLine: true, directLineOK: directOK, strategy: st ? (stratGo ? 'go' : kind === 'strategy' ? 'lay up' : 'n/a') : null,
+      corridorYd: Math.round(W / YD), roughYd: Math.round(RA / YD), fairwayMapped: fwMapped, straightLine: true, directLineOK: directOK, layupRule: layupRule, strategy: st ? (stratGo ? 'go' : kind === 'strategy' ? 'lay up' : 'n/a') : null,
       attack: card(attack, withGeo(attackNote, attack)),
       smart: card(smart, same ? why : withGeo(why, smart)) });
   }

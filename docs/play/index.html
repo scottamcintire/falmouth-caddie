@@ -210,11 +210,11 @@ main{min-height:calc(100svh - 260px)}
 
 <div class="toast" id="toast"></div>
 
-<script src="geo.js?v=0.8.1"></script>
-<script src="flyover.js?v=0.8.1"></script>
-<script src="caddie.js?v=0.8.1"></script>
-<script src="advisor.js?v=0.8.1"></script>
-<script src="course.js?v=0.8.1"></script>
+<script src="geo.js?v=0.9.0"></script>
+<script src="flyover.js?v=0.9.0"></script>
+<script src="caddie.js?v=0.9.0"></script>
+<script src="advisor.js?v=0.9.0"></script>
+<script src="course.js?v=0.9.0"></script>
 <script>
 (function(){
 'use strict';
@@ -263,7 +263,8 @@ function advisorConfig(p){if(!p)return null;var pr=p.preferences||{},sg=pr.short
   return {version:1,holes:C.flyover_holes,distances_confirmed_as:p.distances_are||'typical playing yards',
     clubs:p.clubs.map(function(c){return {name:c.name,quarter:c.quarter,half:c.half,three_quarter:c.three_quarter,controlled:c.controlled,full:c.full,tee_only:!!c.tee_only}}),
     preferences:{more_reliable:(pr.reliable_swaps||[]).map(function(x){return {instead_of:x.instead_of,use:x.use,swing:'full',off_tee_favoured:/tee/i.test(x.when||''),note:'Your preference: '+x.use+' over '+x.instead_of}}),
-      favoured:pr.favoured_clubs||[],balance:pr.balance||'',auto_driver_on_par4:false,auto_closest_club:false,
+      favoured:pr.favoured_clubs||[],balance:pr.balance||'',
+      approach_layup:(function(x){var L=function(v){return Array.isArray(v)?v.filter(function(t){return typeof t==='string'}):[]};return x&&typeof x==='object'&&x.enabled!==false&&typeof x.min_distance_yd==='number'&&x.min_distance_yd>0?{enabled:true,min_distance_yd:x.min_distance_yd,highly_preferred:L(x.highly_preferred),preferred:L(x.preferred),avoid_unless_necessary:L(x.avoid_unless_necessary)}:null})(pr.approach_layup),auto_driver_on_par4:false,auto_closest_club:false,
       short_game:sg&&sg.below_yd?{below_yd:sg.below_yd,tight_lie_club:sg.tight_lie_club,tight_lie_avoid:sg.tight_lie_avoid||[],prefer_partial_over_full:!!sg.prefer_partial_over_full}:null},
     hole_strategy:{},rules:ADV_RULES}}
 var ADVS=store.get('advisor')||{};if(typeof ADVS.on!=='boolean')ADVS.on=true;function saveAdvs(){store.set('advisor',ADVS)}
@@ -292,11 +293,15 @@ function renderAdvisor(n,hd,r){
   if(a.mode==='short'){$('advL1').textContent='TIGHT LIE';$('advC1').textContent=shotAbbr(a.tight);$('advL2').textContent='ROUGH';$('advC2').textContent=shotAbbr(a.rough);
     $('advBody').innerHTML=tgt+card(a.tight,'TIGHT LIE')+card(a.rough,'ROUGH')+'<div class="lim">'+lim+' Pick the card for your lie.</div>';return}
   lim+=' Shots are modelled as straight lines that must stay within '+a.corridorYd+' yd of the playing line or '+a.roughYd+' yd of the mapped fairway; trees and rough are not mapped.'+(a.fairwayMapped?'':' Fairway not mapped on this hole: only the playing-line corridor is used.');
+  if(a.single&&a.layupRule&&!a.layupRule.found){   // golfer's approach lay-up rule: both slots stay; PLAY SMART explains why there is no lay-up
+    $('advL1').textContent='ATTACK ★';$('advC1').textContent=shotAbbr(a.attack);$('advL2').textContent='PLAY SMART';$('advC2').textContent='None';
+    $('advBody').innerHTML=tgt+card(a.attack,'ATTACK ★')+'<div class="ac"><div class="k">PLAY SMART</div><b>No viable lay-up.</b> '+escH(a.layupRule.reason)+' No lay-up is suggested.</div><div class="lim">'+lim+(a.basis==='hazard-checked'?'':' Advice is distance-based.')+'</div>';return}
   if(a.single){$('advL1').textContent='RECOMMENDED';$('advC1').textContent=shotAbbr(a.attack);$('advCell2').hidden=true;   // v0.6: one recommendation, never two identical cards
-    $('advBody').innerHTML=tgt+card(a.attack,'RECOMMENDED')+'<div class="ac">'+escH(a.smart.note)+'</div><div class="lim">'+lim+(a.basis==='hazard-checked'?'':' Advice is distance-based.')+'</div>';return}
+    $('advBody').innerHTML=tgt+card(a.attack,'RECOMMENDED')+'<div class="ac">'+escH(a.smart.note)+'</div>'+(a.layupRule&&!a.layupRule.found?'<div class="ac"><b>PLAY SMART lay-up: none.</b> '+escH(a.layupRule.reason)+' No lay-up is suggested.</div>':'')+'<div class="lim">'+lim+(a.basis==='hazard-checked'?'':' Advice is distance-based.')+'</div>';return}
   var st=function(k){return a.star===k?' ★':''};
+  var noLay=a.layupRule&&!a.layupRule.found?'<div class="ac"><b>PLAY SMART lay-up: none.</b> '+escH(a.layupRule.reason)+' No lay-up is suggested.</div>':'';
   $('advL1').textContent='ATTACK'+st('attack');$('advC1').textContent=shotAbbr(a.attack);$('advL2').textContent='PLAY SMART'+st('smart');$('advC2').textContent=shotAbbr(a.smart);
-  $('advBody').innerHTML=tgt+card(a.attack,'ATTACK'+st('attack'))+card(a.smart,'PLAY SMART'+st('smart'))+'<div class="lim">'+lim+(a.basis==='hazard-checked'?'':' Advice is distance-based.')+'</div>';
+  $('advBody').innerHTML=tgt+card(a.attack,'ATTACK'+st('attack'))+card(a.smart,'PLAY SMART'+st('smart'))+noLay+'<div class="lim">'+lim+(a.basis==='hazard-checked'?'':' Advice is distance-based.')+'</div>';
 }
 $('advBar').onclick=function(){S.advOpen=!S.advOpen;render()};
 $('advBody').addEventListener('click',function(e){if(e.target.closest('.advx')){S.advOpen=false;render()}});   // v0.4.2: × closes; nothing else changes
@@ -309,7 +314,7 @@ var HD={};   // n -> {D, hole, views, tees}
 function loadHole(n,cb,tries){tries=tries||0;
   if(C.flyover_holes.indexOf(n)<0){cb(null);return}
   if(HD[n]){cb(HD[n]);return}
-  var sc=document.createElement('script');sc.src='holes/hole'+String(n).padStart(2,'0')+'.js?v=0.8.1'+(tries?'&retry='+tries+'-'+Date.now():'');
+  var sc=document.createElement('script');sc.src='holes/hole'+String(n).padStart(2,'0')+'.js?v=0.9.0'+(tries?'&retry='+tries+'-'+Date.now():'');
   sc.onload=function(){var D=PLAYHOLES[n],h=new PGeo.Hole(D.hole,D.features),T=new PGeo.Terrain(D.terrain),v={tee:D.views.tee,approach:D.views.approach};if(D.views.mid)v.mid=D.views.mid;   // v0.8 mid-range view (BL-057), only where rendered
     v.tee.V=new PGeo.View(v.tee,T);v.approach.V=new PGeo.View(v.approach,T);if(v.mid)v.mid.V=new PGeo.View(v.mid,T);
     var A={};D.features.features.forEach(function(f){A[f.properties.id]=f.properties.assignment||'source'});
