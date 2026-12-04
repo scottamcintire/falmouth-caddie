@@ -210,11 +210,11 @@ main{min-height:calc(100svh - 260px)}
 
 <div class="toast" id="toast"></div>
 
-<script src="geo.js?v=0.9.0"></script>
-<script src="flyover.js?v=0.9.0"></script>
-<script src="caddie.js?v=0.9.0"></script>
-<script src="advisor.js?v=0.9.0"></script>
-<script src="course.js?v=0.9.0"></script>
+<script src="geo.js?v=0.9.1"></script>
+<script src="flyover.js?v=0.9.1"></script>
+<script src="caddie.js?v=0.9.1"></script>
+<script src="advisor.js?v=0.9.1"></script>
+<script src="course.js?v=0.9.1"></script>
 <script>
 (function(){
 'use strict';
@@ -314,7 +314,7 @@ var HD={};   // n -> {D, hole, views, tees}
 function loadHole(n,cb,tries){tries=tries||0;
   if(C.flyover_holes.indexOf(n)<0){cb(null);return}
   if(HD[n]){cb(HD[n]);return}
-  var sc=document.createElement('script');sc.src='holes/hole'+String(n).padStart(2,'0')+'.js?v=0.9.0'+(tries?'&retry='+tries+'-'+Date.now():'');
+  var sc=document.createElement('script');sc.src='holes/hole'+String(n).padStart(2,'0')+'.js?v=0.9.1'+(tries?'&retry='+tries+'-'+Date.now():'');
   sc.onload=function(){var D=PLAYHOLES[n],h=new PGeo.Hole(D.hole,D.features),T=new PGeo.Terrain(D.terrain),v={tee:D.views.tee,approach:D.views.approach};if(D.views.mid)v.mid=D.views.mid;   // v0.8 mid-range view (BL-057), only where rendered
     v.tee.V=new PGeo.View(v.tee,T);v.approach.V=new PGeo.View(v.approach,T);if(v.mid)v.mid.V=new PGeo.View(v.mid,T);
     var A={};D.features.features.forEach(function(f){A[f.properties.id]=f.properties.assignment||'source'});
@@ -549,8 +549,8 @@ $('scoreBtn').onclick=function(){setTab(S.tab==='score'?(S.vstate==='green'?'gre
 function simStart(hd,n){var tee=R?R.tee:prefs.tee,mt=mappedTee(hd,tee,n);
   if(mt)return {ll:mt.ll,src:tee+' tee'};
   var p=presetList&&presetList[0];return p?{ll:p.ll,src:p.label}:null}
-function enterSim(){if(gps.wanted())gps.stop(true);S.simActive=true;S.mode='sim';S.me=null;S.acc=null;S.target=null;S.tapMode='target';
-  $('mTarget').classList.add('on');$('mMe').classList.remove('on');if(S.tab==='score')setTab('fly');else render()}
+function enterSim(){if(gps.wanted())gps.stop(true);S.simActive=true;S.mode='sim';S.me=null;S.acc=null;S.target=null;S.tapMode='me';
+  $('mMe').classList.add('on');$('mTarget').classList.remove('on');if(S.tab==='score')setTab('fly');else render()}
 function exitSim(){S.simActive=false;S.mode='off';S.me=null;S.meLabel='';S.target=null;S.tapMode='target';setStatus('','');if(R){startGps();return}render()}
 $('simExit').onclick=exitSim;
 
